@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>QUADRIS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#03030f;--bg2:#0a0a1e;--bg3:#10103a;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --red:#e94560;--gold:#ffc940;--blue:#4a9eff;--cyan:#00f0ff;
+  --r1:#64748b;--r2:#3b82f6;--r3:#f59e0b;
+  --glass:rgba(255,255,255,0.04);
+  --glass2:rgba(255,255,255,0.07);
+}
+body{background:var(--bg);color:#fff;font-family:'Rajdhani','Arial',sans-serif;
+  height:100dvh;overflow:hidden;user-select:none;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px;}
+
+/* ──── 共通 ──── */
+.screen{display:none;flex-direction:column;height:100dvh;overflow:hidden;}
+.screen.active{display:flex;}
+
+/* Glass top bar */
+.top-bar{
+  background:rgba(10,10,30,0.8);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:10px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.top-bar h1{
+  font-family:'Orbitron',sans-serif;font-size:15px;flex:1;text-align:center;
+  letter-spacing:2px;color:#e0e0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.back-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.06);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:#aaa;font-size:16px;transition:all .15s;}
+.back-btn:active{background:rgba(255,255,255,.14);color:#fff;}
+.scroll-body{flex:1;overflow-y:auto;padding:14px;}
+
+/* Buttons */
+.btn{border:none;border-radius:14px;cursor:pointer;font-weight:700;
+  color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-family:'Rajdhani',sans-serif;}
+.btn-primary{
+  background:linear-gradient(135deg,#e94560,#c2185b);
+  padding:14px 32px;font-size:18px;border-radius:30px;
+  box-shadow:0 4px 24px rgba(233,69,96,.35);
+  letter-spacing:1px;}
+.btn-primary:active{transform:scale(.96);}
+.btn-outline{background:var(--glass);border:1px solid var(--border2);padding:10px 20px;font-size:15px;border-radius:20px;}
+.btn-outline:active{background:var(--glass2);}
+
+/* Gem badge */
+.gem-badge{
+  background:rgba(20,50,20,0.7);border:1px solid rgba(74,222,128,.35);
+  border-radius:20px;padding:5px 12px;font-size:14px;color:#4ade80;
+  font-weight:700;display:flex;align-items:center;gap:5px;
+  font-family:'Orbitron',sans-serif;letter-spacing:1px;}
+
+/* Rarity */
+.r1{color:var(--r1);}
+.r2{color:var(--r2);}
+.r3{color:var(--r3);}
+
+/* SVG skill icons */
+.sk-svg{display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sk-svg svg{display:block;}
+
+/* ════════════════════════════════════
+   TITLE SCREEN
+════════════════════════════════════ */
+#screen-title{
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(100,40,180,.35) 0%,transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 100%,rgba(233,69,96,.15) 0%,transparent 60%),
+    linear-gradient(180deg,#03030f 0%,#060618 100%);
+  align-items:center;justify-content:center;gap:0;}
+
+/* Animated grid lines behind title */
+#screen-title::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:40px 40px;
+  mask-image:linear-gradient(180deg,transparent,rgba(0,0,0,.8) 30%,rgba(0,0,0,.8) 70%,transparent);
+  pointer-events:none;}
+
+#title-logo{text-align:center;margin-bottom:36px;position:relative;}
+#title-logo .logo{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(32px,11vw,52px);font-weight:900;letter-spacing:clamp(2px,1.5vw,8px);
+  background:linear-gradient(135deg,var(--cyan) 0%,#a78bfa 50%,var(--red) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 30px rgba(0,240,255,.3));}
+#title-logo .sub{
+  font-size:11px;color:rgba(255,255,255,.35);letter-spacing:5px;margin-top:6px;
+  font-family:'Rajdhani',sans-serif;font-weight:500;text-transform:uppercase;}
+
+/* Gem badge in title */
+#title-gem{margin-bottom:28px;}
+
+/* Menu */
+#title-menu{display:flex;flex-direction:column;gap:10px;width:260px;}
+#title-menu .menu-btn{
+  padding:15px 22px;border-radius:18px;font-size:17px;cursor:pointer;
+  border:none;color:#fff;font-weight:700;
+  display:flex;align-items:center;gap:14px;
+  font-family:'Rajdhani',sans-serif;letter-spacing:.5px;
+  position:relative;overflow:hidden;
+  transition:transform .1s,filter .1s;}
+#title-menu .menu-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.12) 0%,transparent 100%);
+  pointer-events:none;}
+#title-menu .menu-btn:active{transform:scale(.96);filter:brightness(.85);}
+
+.menu-btn-icon{width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.menu-btn-icon svg{display:block;}
+
+#btn-play{background:linear-gradient(135deg,#e94560 0%,#9b1a35 100%);
+  box-shadow:0 4px 20px rgba(233,69,96,.35);}
+#btn-gacha{background:linear-gradient(135deg,#f59e0b 0%,#b45309 100%);
+  box-shadow:0 4px 20px rgba(245,158,11,.3);}
+#btn-zukan{background:linear-gradient(135deg,#8b5cf6 0%,#4c1d95 100%);
+  box-shadow:0 4px 20px rgba(139,92,246,.3);}
+#btn-ranking{background:linear-gradient(135deg,#3b82f6 0%,#1d4ed8 100%);
+  box-shadow:0 4px 20px rgba(59,130,246,.3);}
+#btn-settings{
+  background:var(--glass2);border:1px solid var(--border2);
+  box-shadow:none;color:#b0b0cc;}
+
+/* ════════════════════════════════════
+   SKILL SELECT SCREEN
+════════════════════════════════════ */
+#select-info{
+  padding:10px 16px;background:rgba(10,10,30,0.8);
+  backdrop-filter:blur(12px);
+  font-size:14px;color:rgba(255,255,255,.5);flex-shrink:0;
+  border-bottom:1px solid var(--border);
+  font-family:'Rajdhani',sans-serif;font-weight:500;}
+#select-info span{color:var(--gold);font-weight:700;font-size:16px;font-family:'Orbitron',sans-serif;}
+#select-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px;}
+
+.sel-card{
+  background:var(--glass);
+  border:1px solid var(--border2);
+  border-radius:16px;padding:14px 8px 10px;
+  text-align:center;cursor:pointer;
+  transition:all .18s cubic-bezier(.4,0,.2,1);}
+.sel-card .sk-ic{
+  width:44px;height:44px;margin:0 auto 6px;
+  border-radius:12px;display:flex;align-items:center;justify-content:center;}
+.sel-card .sk-ic svg{display:block;}
+.sel-card .sk-nm{font-size:12px;margin-top:2px;font-weight:700;color:#e0e0ff;letter-spacing:.3px;}
+.sel-card .sk-st{margin-top:3px;font-size:11px;}
+.sel-card.selected{
+  border-color:var(--red);
+  background:rgba(233,69,96,.1);
+  box-shadow:0 0 16px rgba(233,69,96,.25),inset 0 0 12px rgba(233,69,96,.06);}
+.sel-card.locked{opacity:.3;cursor:default;}
+#select-footer{padding:14px;flex-shrink:0;}
+#select-start{width:100%;padding:16px;font-size:19px;}
+
+/* ════════════════════════════════════
+   GAME SCREEN
+════════════════════════════════════ */
+#screen-game{background:var(--bg);}
+#game-header{
+  background:rgba(5,5,20,0.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:5px 12px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+#score-display{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:#fff;}
+#sub-display{font-size:11px;color:rgba(255,255,255,.4);margin-top:1px;font-family:'Rajdhani',sans-serif;}
+#combo-hud{font-size:11px;color:rgba(255,255,255,.4);text-align:right;min-width:80px;font-family:'Rajdhani',sans-serif;}
+#combo-hud .combo-val{font-size:20px;font-weight:700;color:var(--gold);font-family:'Orbitron',sans-serif;display:block;}
+
+#game-body{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:6px;padding:4px;overflow:hidden;}
+#play-row{display:flex;align-items:center;gap:8px;position:relative;}
+#gc{display:block;border:1px solid rgba(100,100,200,.25);border-radius:6px;image-rendering:pixelated;
+  box-shadow:0 0 40px rgba(0,0,0,.8);}
+#fx-canvas{position:absolute;top:0;left:0;pointer-events:none;}
+
+/* NEXT panel */
+#next-panel{display:flex;flex-direction:column;gap:5px;align-items:center;}
+#next-label-top{font-size:8px;color:rgba(255,255,255,.3);letter-spacing:3px;font-weight:600;font-family:'Orbitron',sans-serif;}
+.next-card{
+  background:rgba(10,10,30,0.7);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:8px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 5px;}
+.next-card.first-card{border-color:rgba(233,69,96,.6);box-shadow:0 0 10px rgba(233,69,96,.2);}
+.next-card canvas{display:block;image-rendering:pixelated;}
+.next-dir{font-size:14px;line-height:1;font-weight:700;}
+.next-num{font-size:7px;color:rgba(255,255,255,.25);font-family:'Orbitron',sans-serif;}
+
+/* Controls */
+#controls{display:flex;align-items:center;gap:5px;}
+.ctrl-btn{
+  width:50px;height:50px;
+  background:rgba(20,20,60,0.8);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:50%;color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .1s;}
+.ctrl-btn:active{background:rgba(233,69,96,.4);border-color:var(--red);transform:scale(.9);}
+.ctrl-btn.big{width:56px;height:56px;}
+.ctrl-btn svg{display:block;}
+.spacer{width:8px;}
+
+/* Skills row */
+#skills-row{display:flex;gap:7px;}
+.skill-btn{
+  width:68px;height:62px;
+  background:rgba(15,15,45,0.85);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;color:#fff;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  transition:all .12s;position:relative;overflow:hidden;}
+.skill-btn::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.06) 0%,transparent 50%);pointer-events:none;}
+.skill-btn .sk-icon{width:28px;height:28px;display:flex;align-items:center;justify-content:center;}
+.skill-btn .sk-icon svg{display:block;}
+.skill-btn .sk-name{font-size:9px;font-weight:600;letter-spacing:.3px;color:rgba(255,255,255,.7);font-family:'Rajdhani',sans-serif;}
+.skill-btn:disabled{opacity:.25;cursor:default;}
+.skill-btn:not(:disabled):active{transform:scale(.92);}
+.skill-btn.active-skill{border-color:rgba(255,201,64,.5);box-shadow:0 0 12px rgba(255,201,64,.2);}
+
+/* Combo popup */
+#combo-popup{
+  position:fixed;top:30%;left:50%;transform:translateX(-50%);
+  font-size:30px;font-weight:900;pointer-events:none;z-index:50;
+  text-align:center;font-family:'Orbitron',sans-serif;letter-spacing:2px;
+  opacity:0;transition:none;}
+#combo-popup.show{animation:comboFly .9s ease-out forwards;}
+@keyframes comboFly{
+  0%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.3);}
+  60%{opacity:1;transform:translateX(-50%) translateY(-40px) scale(1);}
+  100%{opacity:0;transform:translateX(-50%) translateY(-80px) scale(.8);}
+}
+
+/* Shield indicator */
+#shield-ind{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;opacity:0;z-index:60;display:flex;align-items:center;justify-content:center;}
+#shield-ind.flash{animation:shieldFlash .6s ease-out;}
+@keyframes shieldFlash{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(1.5);}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(3);}
+}
+
+/* Timing overlay */
+#timing-overlay{display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.88);backdrop-filter:blur(8px);
+  flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:30;}
+#timing-overlay.show{display:flex;}
+#timing-title{
+  font-size:19px;font-weight:700;color:var(--gold);text-align:center;
+  font-family:'Orbitron',sans-serif;letter-spacing:2px;}
+#timing-bar-wrap{width:min(320px,88vw);height:48px;border-radius:24px;overflow:hidden;position:relative;
+  background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.1);}
+#timing-zones{position:absolute;inset:0;display:flex;}
+.tz{flex:1;}
+.tz.miss{background:rgba(100,100,100,.4);}
+.tz.ok{background:rgba(21,101,192,.6);}
+.tz.good{background:rgba(46,125,50,.7);}
+.tz.perfect{background:rgba(245,158,11,.8);}
+#timing-cursor{position:absolute;top:3px;bottom:3px;width:8px;background:#fff;border-radius:4px;
+  transform:translateX(-50%);box-shadow:0 0 12px #fff,0 0 4px #fff;}
+#timing-result{font-size:24px;font-weight:700;min-height:28px;text-align:center;font-family:'Orbitron',sans-serif;}
+#timing-tap{
+  width:180px;height:52px;
+  background:linear-gradient(135deg,var(--red),#9b1a35);
+  border:none;border-radius:26px;
+  color:#fff;font-size:20px;font-weight:700;cursor:pointer;
+  font-family:'Orbitron',sans-serif;letter-spacing:2px;
+  box-shadow:0 4px 20px rgba(233,69,96,.4);}
+#timing-combo-info{font-size:14px;color:rgba(255,255,255,.5);text-align:center;font-family:'Rajdhani',sans-serif;}
+
+/* Gameover */
+#gameover-overlay{display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.94);backdrop-filter:blur(12px);
+  flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:40;}
+#gameover-overlay.show{display:flex;}
+#go-title{
+  font-size:42px;font-weight:900;color:var(--red);letter-spacing:6px;
+  font-family:'Orbitron',sans-serif;
+  text-shadow:0 0 40px rgba(233,69,96,.6);}
+#go-score{font-size:16px;color:rgba(255,255,255,.5);font-family:'Rajdhani',sans-serif;}
+#go-score span{font-size:32px;color:#fff;font-weight:700;font-family:'Orbitron',sans-serif;display:block;margin-top:4px;}
+#go-lines{font-size:14px;color:rgba(255,255,255,.4);}
+#go-combo{font-size:14px;color:var(--gold);}
+#go-btns{display:flex;gap:12px;margin-top:10px;}
+#go-retry,#go-menu{
+  padding:13px 28px;border:none;border-radius:26px;
+  color:#fff;font-size:16px;font-weight:700;cursor:pointer;
+  font-family:'Rajdhani',sans-serif;letter-spacing:.5px;}
+#go-retry{background:linear-gradient(135deg,var(--red),#9b1a35);box-shadow:0 4px 16px rgba(233,69,96,.35);}
+#go-menu{background:var(--glass2);border:1px solid var(--border2);}
+
+@keyframes freezePulse{
+  0%,100%{border-color:rgba(100,100,200,.25);}
+  50%{border-color:#80d8ff;box-shadow:0 0 20px rgba(128,216,255,.4);}}
+#gc.frozen{animation:freezePulse .7s infinite;}
+
+/* ════════════════════════════════════
+   GACHA SCREEN
+════════════════════════════════════ */
+#gacha-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  background:radial-gradient(ellipse 70% 50% at 50% 60%,rgba(100,40,180,.2) 0%,transparent 70%);}
+
+/* Gacha orb */
+#gacha-stage{width:210px;height:210px;perspective:800px;cursor:pointer;position:relative;}
+.gacha-card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.4,0,.2,1);}
+.gacha-card.flipped{transform:rotateY(180deg);}
+.g-face{
+  position:absolute;inset:0;border-radius:24px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  backface-visibility:hidden;gap:10px;}
+.g-back{
+  background:linear-gradient(135deg,#0d0d2e,#1a0535);
+  border:2px solid rgba(100,80,200,.4);
+  box-shadow:0 0 40px rgba(80,40,160,.3),inset 0 0 40px rgba(0,0,0,.5);}
+.g-back-orb{
+  width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,rgba(180,130,255,.8),rgba(80,40,160,.9) 60%,rgba(20,0,60,1));
+  box-shadow:0 0 30px rgba(120,60,220,.6),inset 0 0 20px rgba(0,0,0,.4);
+  display:flex;align-items:center;justify-content:center;}
+.g-back-q{
+  font-family:'Orbitron',sans-serif;font-size:42px;font-weight:900;
+  color:rgba(200,160,255,.7);text-shadow:0 0 20px rgba(180,120,255,.8);}
+.g-front{transform:rotateY(180deg);}
+.g-front.r1-card{
+  background:linear-gradient(135deg,#1a2030,#263245);
+  border:2px solid rgba(100,116,139,.5);}
+.g-front.r2-card{
+  background:linear-gradient(135deg,#0a1a40,#1a3a80);
+  border:2px solid rgba(59,130,246,.6);}
+.g-front.r3-card{
+  background:linear-gradient(135deg,#2a1500,#5a2a00);
+  border:2px solid rgba(245,158,11,.7);}
+.g-front .g-icon{
+  width:72px;height:72px;border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.07);}
+.g-front .g-icon svg{display:block;}
+.g-front .g-name{font-size:20px;font-weight:700;font-family:'Orbitron',sans-serif;letter-spacing:1px;}
+.g-front .g-stars{font-size:16px;}
+.g-front .g-dup{font-size:12px;color:rgba(255,255,255,.4);font-family:'Rajdhani',sans-serif;}
+#gacha-msg{
+  font-size:15px;color:rgba(255,255,255,.5);text-align:center;
+  max-width:280px;min-height:40px;font-family:'Rajdhani',sans-serif;font-weight:500;}
+#gacha-btns{display:flex;flex-direction:column;gap:10px;width:260px;}
+.gacha-pull-btn{
+  padding:15px;border-radius:18px;font-size:16px;border:none;
+  color:#fff;cursor:pointer;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font-family:'Rajdhani',sans-serif;letter-spacing:.5px;
+  position:relative;overflow:hidden;transition:transform .1s,filter .1s;}
+.gacha-pull-btn::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.1) 0%,transparent 60%);pointer-events:none;}
+#btn-pull1{background:linear-gradient(135deg,#e94560,#9b1a35);box-shadow:0 4px 20px rgba(233,69,96,.3);}
+#btn-pull10{background:linear-gradient(135deg,#f59e0b,#b45309);box-shadow:0 4px 20px rgba(245,158,11,.3);}
+.gacha-pull-btn:active{transform:scale(.96);filter:brightness(.88);}
+.gacha-pull-btn:disabled{opacity:.35;cursor:default;transform:none;}
+#gacha-owned{font-size:13px;color:rgba(255,255,255,.3);text-align:center;font-family:'Rajdhani',sans-serif;}
+
+/* ── GACHA ANIMATIONS ── */
+@keyframes orbFloat{
+  0%,100%{transform:translateY(0) scale(1);}
+  50%{transform:translateY(-8px) scale(1.03);}
+}
+@keyframes orbGlow{
+  0%,100%{box-shadow:0 0 30px rgba(120,60,220,.6),inset 0 0 20px rgba(0,0,0,.4);}
+  50%{box-shadow:0 0 60px rgba(160,100,255,.9),inset 0 0 20px rgba(0,0,0,.4);}
+}
+@keyframes gSpin{
+  0%{transform:rotateY(0) scale(1.05);}
+  50%{transform:rotateY(540deg) scale(1.2);}
+  100%{transform:rotateY(1080deg) scale(1.05);}
+}
+@keyframes gPulse{
+  0%,100%{transform:scale(1);filter:brightness(1);}
+  50%{transform:scale(1.12);filter:brightness(1.5) saturate(2);}
+}
+@keyframes gFlash{0%{opacity:0;}18%{opacity:1;}100%{opacity:0;}}
+@keyframes rainbow3{
+  0%  {border-color:#f00;box-shadow:0 0 50px #f00,inset 0 0 24px rgba(255,0,0,.15);}
+  14% {border-color:#ff8c00;box-shadow:0 0 50px #ff8c00,inset 0 0 24px rgba(255,140,0,.15);}
+  28% {border-color:#ffd600;box-shadow:0 0 50px #ffd600,inset 0 0 24px rgba(255,214,0,.15);}
+  42% {border-color:#00e676;box-shadow:0 0 50px #00e676,inset 0 0 24px rgba(0,230,118,.15);}
+  57% {border-color:#00e5ff;box-shadow:0 0 50px #00e5ff,inset 0 0 24px rgba(0,229,255,.15);}
+  71% {border-color:#a78bfa;box-shadow:0 0 50px #a78bfa,inset 0 0 24px rgba(167,139,250,.15);}
+  85% {border-color:#f50057;box-shadow:0 0 50px #f50057,inset 0 0 24px rgba(245,0,87,.15);}
+  100%{border-color:#f00;box-shadow:0 0 50px #f00,inset 0 0 24px rgba(255,0,0,.15);}
+}
+@keyframes starUp{
+  0%{opacity:1;transform:translateY(0) rotate(0deg) scale(1.2);}
+  100%{opacity:0;transform:translateY(-340px) rotate(720deg) scale(0);}
+}
+@keyframes dotBlink{0%,100%{opacity:1;}50%{opacity:.2;}}
+@keyframes barWave{0%,100%{transform:scaleY(.35);}50%{transform:scaleY(1);}}
+@keyframes shimmer{
+  0%{background-position:200% center;}
+  100%{background-position:-200% center;}
+}
+
+/* Pull overlay */
+#ga-pull-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,6,.95);backdrop-filter:blur(20px);
+  z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:28px;}
+#ga-pull-overlay.show{display:flex;}
+
+/* Spinning orb during pull */
+#ga-spin-card{
+  width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,rgba(180,130,255,.9),rgba(80,40,160,.95) 55%,rgba(10,0,40,1));
+  box-shadow:0 0 60px rgba(120,60,220,.7),0 0 120px rgba(80,20,160,.3);
+  animation:gSpin .9s cubic-bezier(.4,0,.6,1) infinite,orbGlow 1.8s ease-in-out infinite;
+  display:flex;align-items:center;justify-content:center;}
+#ga-spin-card .orb-inner{
+  font-family:'Orbitron',sans-serif;font-size:52px;font-weight:900;
+  color:rgba(220,180,255,.6);text-shadow:0 0 30px rgba(200,150,255,.8);}
+#ga-spin-card.r3-spin{
+  background:radial-gradient(circle at 35% 35%,rgba(255,220,80,.9),rgba(180,80,0,.95) 55%,rgba(40,10,0,1));
+  box-shadow:0 0 60px rgba(245,158,11,.7),0 0 120px rgba(180,80,0,.4);}
+#ga-pull-label{
+  font-size:22px;font-weight:700;color:rgba(255,255,255,.8);letter-spacing:3px;
+  font-family:'Orbitron',sans-serif;}
+.ga-dot{animation:dotBlink .8s infinite;color:var(--gold);}
+.ga-dot:nth-child(2){animation-delay:.27s;}
+.ga-dot:nth-child(3){animation-delay:.54s;}
+#ga-bars{display:flex;gap:5px;align-items:flex-end;height:48px;}
+.ga-bar{
+  width:7px;border-radius:4px;
+  background:linear-gradient(180deg,rgba(160,100,255,.6),rgba(80,40,180,.3));
+  animation:barWave .55s infinite ease-in-out;transform-origin:bottom;}
+.ga-bar:nth-child(1){height:26px;animation-delay:0s;}
+.ga-bar:nth-child(2){height:42px;animation-delay:.08s;}
+.ga-bar:nth-child(3){height:34px;animation-delay:.16s;}
+.ga-bar:nth-child(4){height:48px;animation-delay:.24s;}
+.ga-bar:nth-child(5){height:30px;animation-delay:.32s;}
+.ga-bar:nth-child(6){height:44px;animation-delay:.40s;}
+.ga-bar:nth-child(7){height:36px;animation-delay:.48s;}
+
+/* Flash */
+#ga-flash{display:none;position:fixed;inset:0;pointer-events:none;z-index:250;}
+#ga-flash.active{display:block;animation:gFlash .8s ease-out forwards;}
+#ga-flash.r1{background:rgba(255,255,255,.75);}
+#ga-flash.r2{background:radial-gradient(ellipse at center,rgba(120,180,255,.95),rgba(20,60,180,.85));}
+#ga-flash.r3{background:radial-gradient(ellipse at center,rgba(255,230,80,1),rgba(200,80,0,.95));}
+
+/* Stars */
+#ga-stars{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:240;}
+.ga-star{position:absolute;bottom:40%;animation:starUp 1.4s ease-out forwards;}
+
+/* Card glow effects */
+.gacha-card.revealed .g-back{animation:gPulse .3s ease-in-out 3;}
+.g-front.r3-card.glow{animation:rainbow3 1.8s linear infinite;}
+.g-front.r2-card.glow{box-shadow:0 0 40px rgba(59,130,246,.6),inset 0 0 20px rgba(59,130,246,.1);}
+.g-front.r1-card.glow{box-shadow:0 0 24px rgba(100,116,139,.4);}
+
+/* Holographic shimmer on r3 */
+.g-front.r3-card.glow::before{
+  content:'';position:absolute;inset:0;border-radius:22px;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.12) 45%,rgba(255,255,255,.18) 50%,rgba(255,255,255,.12) 55%,transparent 70%);
+  background-size:200% 100%;
+  animation:shimmer 2s linear infinite;pointer-events:none;}
+
+/* ════════════════════════════════════
+   ZUKAN SCREEN
+════════════════════════════════════ */
+#zukan-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px;}
+.zk-card{
+  background:var(--glass);border:1px solid var(--border2);
+  border-radius:14px;padding:14px;
+  display:flex;align-items:center;gap:12px;cursor:pointer;
+  transition:all .15s;}
+.zk-card.zk-locked{opacity:.28;}
+.zk-card:not(.zk-locked):active{background:var(--glass2);}
+.zk-ic{
+  width:42px;height:42px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.06);}
+.zk-ic svg{display:block;}
+.zk-info .zk-name{font-size:14px;font-weight:700;color:#e0e0ff;letter-spacing:.3px;}
+.zk-info .zk-st{font-size:12px;margin-top:3px;font-weight:600;}
+
+/* Detail modal */
+#zukan-modal{display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.88);backdrop-filter:blur(16px);
+  align-items:center;justify-content:center;z-index:60;padding:20px;}
+#zukan-modal.show{display:flex;}
+#zukan-detail{
+  background:linear-gradient(135deg,#0a0a22,#12122e);
+  border:1px solid var(--border2);border-radius:24px;
+  padding:28px;max-width:320px;width:100%;text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.6);}
+#zd-icon{
+  width:80px;height:80px;border-radius:20px;
+  background:rgba(255,255,255,.06);margin:0 auto 14px;
+  display:flex;align-items:center;justify-content:center;}
+#zd-icon svg{display:block;}
+#zd-name{font-size:22px;font-weight:700;margin-bottom:4px;font-family:'Orbitron',sans-serif;letter-spacing:1px;}
+#zd-stars{font-size:18px;margin-bottom:14px;font-weight:600;}
+#zd-desc{font-size:14px;color:rgba(255,255,255,.7);line-height:1.7;margin-bottom:10px;font-family:'Rajdhani',sans-serif;}
+#zd-howto{font-size:12px;color:rgba(255,255,255,.4);line-height:1.6;margin-bottom:18px;font-family:'Rajdhani',sans-serif;}
+#zd-status{font-size:14px;margin-bottom:16px;font-weight:600;}
+#zd-close{
+  padding:11px 36px;
+  background:linear-gradient(135deg,var(--red),#9b1a35);
+  border:none;border-radius:22px;
+  color:#fff;font-size:15px;cursor:pointer;font-weight:700;font-family:'Rajdhani',sans-serif;}
+
+/* ════════════════════════════════════
+   RANKING SCREEN
+════════════════════════════════════ */
+#rank-tabs{display:flex;background:rgba(10,10,30,0.8);border-bottom:1px solid var(--border);flex-shrink:0;}
+.rank-tab{flex:1;padding:12px;text-align:center;cursor:pointer;font-size:13px;
+  color:rgba(255,255,255,.4);border-bottom:2px solid transparent;
+  font-weight:600;letter-spacing:.5px;transition:color .15s;}
+.rank-tab.active{color:#fff;border-bottom-color:var(--red);}
+#rank-list{padding:14px;}
+.rank-item{
+  display:flex;align-items:center;gap:12px;padding:13px;
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:12px;margin-bottom:8px;}
+.rank-num{font-size:19px;font-weight:700;width:32px;text-align:center;font-family:'Orbitron',sans-serif;}
+.rank-num.gold{color:var(--gold);}
+.rank-num.silver{color:#94a3b8;}
+.rank-num.bronze{color:#a16207;}
+.rank-info{flex:1;}
+.rank-name{font-size:15px;font-weight:700;color:#e0e0ff;}
+.rank-score{font-size:12px;color:rgba(255,255,255,.4);margin-top:2px;font-family:'Rajdhani',sans-serif;}
+.rank-mine{border-color:rgba(233,69,96,.4)!important;background:rgba(233,69,96,.06)!important;}
+
+/* ════════════════════════════════════
+   SETTINGS SCREEN
+════════════════════════════════════ */
+.setting-item{
+  display:flex;align-items:center;padding:16px;
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:14px;margin-bottom:10px;}
+.setting-icon{
+  width:40px;height:40px;border-radius:10px;margin-right:14px;
+  background:rgba(255,255,255,.06);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;}
+.setting-icon svg{display:block;}
+.setting-label{flex:1;font-size:16px;font-weight:600;color:#e0e0ff;}
+.setting-sub{font-size:12px;color:rgba(255,255,255,.35);margin-top:2px;font-family:'Rajdhani',sans-serif;}
+.toggle{width:52px;height:28px;background:rgba(255,255,255,.1);border-radius:14px;
+  position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;
+  border:1px solid rgba(255,255,255,.08);}
+.toggle.on{background:var(--red);}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;
+  width:20px;height:20px;background:#fff;border-radius:50%;transition:left .2s;
+  box-shadow:0 1px 4px rgba(0,0,0,.4);}
+.toggle.on::after{left:27px;}
+.setting-btn{padding:8px 16px;border-radius:10px;border:none;cursor:pointer;
+  font-size:14px;font-weight:700;font-family:'Rajdhani',sans-serif;}
+.setting-btn.danger{background:linear-gradient(135deg,#b71c1c,#7f0000);color:#fff;}
+.setting-btn.info{background:linear-gradient(135deg,#1565c0,#0d47a1);color:#fff;}
+.name-input{
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--border2);border-radius:10px;
+  color:#fff;padding:7px 12px;font-size:14px;width:120px;
+  font-family:'Rajdhani',sans-serif;font-weight:600;}
+
+/* ════════════════════════════════════
+   MODE SELECT SCREEN
+════════════════════════════════════ */
+#screen-mode{
+  background:radial-gradient(ellipse 80% 50% at 50% 10%,rgba(60,20,120,.3),transparent 70%),var(--bg);}
+#mode-body{flex:1;display:flex;flex-direction:column;gap:14px;padding:18px;overflow-y:auto;}
+.mode-card{
+  background:var(--glass);border:1px solid var(--border2);
+  border-radius:20px;padding:16px;cursor:pointer;
+  display:flex;align-items:center;gap:14px;
+  transition:all .18s cubic-bezier(.4,0,.2,1);
+  position:relative;overflow:hidden;}
+.mode-card::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.06),transparent 60%);pointer-events:none;}
+.mode-card:active{transform:scale(.97);}
+.mode-card.mc-dir1{border-color:rgba(233,69,96,.25);}
+.mode-card.mc-dir2{border-color:rgba(59,130,246,.25);}
+.mode-card.mc-dir4{border-color:rgba(139,92,246,.25);}
+.mode-card:active.mc-dir1{background:rgba(233,69,96,.08);}
+.mode-card:active.mc-dir2{background:rgba(59,130,246,.08);}
+.mode-card:active.mc-dir4{background:rgba(139,92,246,.08);}
+.mode-icon{
+  width:54px;height:54px;border-radius:14px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;}
+.mode-icon svg{display:block;}
+.mc-dir1 .mode-icon{background:rgba(233,69,96,.15);color:var(--red);}
+.mc-dir2 .mode-icon{background:rgba(59,130,246,.15);color:var(--blue);}
+.mc-dir4 .mode-icon{background:rgba(139,92,246,.15);color:#a78bfa;}
+.mode-info{flex:1;min-width:0;overflow:hidden;}
+.mode-title{
+  font-size:18px;font-weight:700;color:#fff;
+  font-family:'Rajdhani',sans-serif;letter-spacing:.5px;
+  white-space:nowrap;margin-bottom:2px;}
+.mode-title-en{
+  font-family:'Orbitron',sans-serif;font-size:11px;color:rgba(255,255,255,.4);
+  letter-spacing:1px;display:block;margin-bottom:3px;}
+.mode-desc{font-size:12px;color:rgba(255,255,255,.45);font-family:'Rajdhani',sans-serif;line-height:1.4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mode-tag{
+  margin-top:5px;display:inline-flex;align-items:center;
+  padding:2px 8px;border-radius:8px;
+  font-size:11px;font-weight:700;font-family:'Orbitron',sans-serif;letter-spacing:.5px;
+  white-space:nowrap;}
+.mc-dir1 .mode-tag{background:rgba(233,69,96,.2);color:var(--red);}
+.mc-dir2 .mode-tag{background:rgba(59,130,246,.2);color:var(--blue);}
+.mc-dir4 .mode-tag{background:rgba(139,92,246,.2);color:#a78bfa;}
+.mode-arrow{color:rgba(255,255,255,.15);font-size:16px;flex-shrink:0;margin-left:2px;}
+
+/* Volume sliders */
+.vol-row{
+  display:flex;flex-direction:column;gap:8px;padding:14px 16px;
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:14px;margin-bottom:10px;}
+.vol-header{display:flex;align-items:center;gap:10px;}
+.vol-icon{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.06);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.vol-icon svg{display:block;}
+.vol-label{flex:1;font-size:15px;font-weight:600;color:#e0e0ff;}
+.vol-val{font-family:'Orbitron',sans-serif;font-size:12px;color:var(--gold);min-width:36px;text-align:right;}
+.vol-slider-wrap{padding:0 4px;}
+input[type=range].vol-slider{
+  width:100%;height:4px;-webkit-appearance:none;appearance:none;
+  background:rgba(255,255,255,.12);border-radius:2px;outline:none;cursor:pointer;}
+input[type=range].vol-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:var(--red);cursor:pointer;box-shadow:0 0 6px rgba(233,69,96,.5);}
+input[type=range].vol-slider.v-game::-webkit-slider-thumb{background:var(--cyan);box-shadow:0 0 6px rgba(0,240,255,.4);}
+input[type=range].vol-slider.v-skill::-webkit-slider-thumb{background:var(--gold);box-shadow:0 0 6px rgba(255,201,64,.4);}
+input[type=range].vol-slider.v-gacha::-webkit-slider-thumb{background:#a78bfa;box-shadow:0 0 6px rgba(167,139,250,.4);}
+
+/* Ranking mode tabs */
+#rank-mode-tabs{display:flex;background:rgba(5,5,20,.8);border-bottom:1px solid var(--border);flex-shrink:0;}
+.rank-mode-tab{flex:1;padding:10px 6px;text-align:center;cursor:pointer;font-size:12px;
+  color:rgba(255,255,255,.35);border-bottom:2px solid transparent;
+  font-weight:700;letter-spacing:.5px;font-family:'Orbitron',sans-serif;
+  transition:color .15s;}
+.rank-mode-tab.active{color:#fff;border-bottom-color:var(--red);}
+.rank-mode-badge{font-size:9px;display:block;opacity:.6;margin-top:1px;font-family:'Rajdhani',sans-serif;font-weight:500;}
+/* ════ DATA SCREEN ════ */
+.tab-row{display:flex;background:rgba(5,5,20,.8);border-bottom:1px solid var(--border);flex-shrink:0;}
+.tab-btn{flex:1;padding:11px 4px;text-align:center;cursor:pointer;font-size:12px;
+  color:rgba(255,255,255,.35);border-bottom:2px solid transparent;
+  font-weight:700;letter-spacing:.5px;font-family:'Orbitron',sans-serif;transition:color .15s;}
+.tab-btn.active{color:#fff;border-bottom-color:var(--cyan);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;}
+.stat-card{background:var(--glass);border:1px solid var(--border2);border-radius:14px;padding:14px;text-align:center;}
+.stat-val{font-family:'Orbitron',sans-serif;font-size:19px;font-weight:700;color:var(--cyan);word-break:break-all;}
+.stat-label{font-size:11px;color:rgba(255,255,255,.4);margin-top:4px;font-family:'Rajdhani',sans-serif;line-height:1.3;}
+.ach-item{display:flex;align-items:center;gap:12px;padding:12px;
+  background:var(--glass);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;}
+.ach-item.done{border-color:rgba(255,201,64,.35);background:rgba(255,201,64,.04);}
+.ach-ico{width:38px;height:38px;border-radius:10px;flex-shrink:0;
+  background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:19px;}
+.ach-item.done .ach-ico{background:rgba(255,201,64,.12);}
+.ach-info{flex:1;}
+.ach-name{font-size:13px;font-weight:700;color:#e0e0ff;}
+.ach-desc{font-size:11px;color:rgba(255,255,255,.4);margin-top:1px;font-family:'Rajdhani',sans-serif;}
+.ach-gem{font-size:11px;color:#4ade80;font-family:'Orbitron',sans-serif;}
+.daily-card{padding:13px;background:var(--glass);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;}
+.daily-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.daily-emo{font-size:17px;}
+.daily-ttl{font-size:13px;font-weight:700;color:#e0e0ff;flex:1;}
+.daily-rew{font-size:11px;color:#4ade80;font-family:'Orbitron',sans-serif;}
+.daily-prog-wrap{background:rgba(255,255,255,.07);border-radius:3px;height:5px;overflow:hidden;}
+.daily-prog-bar{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--cyan),#a78bfa);transition:width .4s;}
+.daily-prog-txt{font-size:11px;color:rgba(255,255,255,.4);margin-top:4px;font-family:'Rajdhani',sans-serif;}
+.daily-done-txt{font-size:12px;color:#4ade80;font-weight:700;font-family:'Orbitron',sans-serif;}
+.daily-reset{font-size:12px;color:rgba(255,255,255,.3);text-align:center;margin-top:10px;font-family:'Rajdhani',sans-serif;}
+#ach-toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,#1a1200,#352400);
+  border:1px solid rgba(255,201,64,.5);border-radius:16px;
+  padding:10px 18px;z-index:500;
+  display:flex;align-items:center;gap:10px;min-width:240px;pointer-events:none;
+  opacity:0;transition:opacity .35s;}
+#ach-toast.show{opacity:1;}
+.toast-ico{font-size:22px;}
+.toast-lbl{font-size:13px;color:#ffd600;font-weight:700;font-family:'Rajdhani',sans-serif;}
+.toast-sub{font-size:10px;color:rgba(255,255,255,.5);}
+/* Timer */
+#timer-display{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:var(--cyan);min-width:56px;text-align:right;display:none;}
+@keyframes urgentPulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+#timer-display.urgent{color:#ef5350;animation:urgentPulse .6s infinite;}
+/* Time attack toggle on mode select */
+.ta-row{display:flex;align-items:center;gap:12px;padding:13px 18px;
+  background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.15);
+  border-radius:14px;margin-bottom:4px;cursor:pointer;transition:background .15s;}
+.ta-row:active{background:rgba(0,229,255,.09);}
+.ta-label .ta-main{font-size:14px;font-weight:700;color:#00e5ff;}
+.ta-label .ta-sub{font-size:11px;color:rgba(0,229,255,.45);font-family:'Rajdhani',sans-serif;}
+/* DAS sliders */
+.das-row{display:flex;flex-direction:column;gap:8px;padding:14px 16px;
+  background:var(--glass);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;}
+.das-head{display:flex;align-items:center;gap:10px;}
+.das-lbl{flex:1;}
+.das-main{font-size:15px;font-weight:600;color:#e0e0ff;}
+.das-sub{font-size:11px;color:rgba(255,255,255,.35);display:block;}
+.das-val{font-family:'Orbitron',sans-serif;font-size:12px;color:#a78bfa;min-width:50px;text-align:right;}
+input[type=range].das-slider{width:100%;height:4px;-webkit-appearance:none;appearance:none;
+  background:rgba(255,255,255,.12);border-radius:2px;outline:none;cursor:pointer;}
+input[type=range].das-slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;
+  border-radius:50%;background:#a78bfa;cursor:pointer;box-shadow:0 0 6px rgba(167,139,250,.5);}
+/* Locked skill in select */
+.sel-card.sel-locked{opacity:.35;cursor:default;}
+.sel-card.sel-locked:active{transform:none;}
+/* BGM indicator */
+#bgm-bars{display:inline-flex;gap:2px;align-items:flex-end;height:14px;margin-right:6px;vertical-align:middle;}
+.bgm-bar{width:3px;border-radius:1px;background:#a78bfa;}
+</style>
+</head>
+<body>
+
+<!-- ════════ TITLE ════════ -->
+<div id="screen-title" class="screen active">
+  <div id="title-logo">
+    <div class="logo">QUADRIS</div>
+    <div class="sub">4方向テトリス</div>
+  </div>
+  <div id="title-gem" class="gem-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="#4ade80" style="flex-shrink:0"><path d="M6 3h12l4 6-10 12L2 9z" opacity=".85"/><path d="M2 9h20M6 3l4 6M18 3l-4 6" stroke="rgba(255,255,255,.3)" stroke-width="1" fill="none"/></svg><span id="title-gem-val">0</span></div>
+  <div id="title-menu">
+    <button class="menu-btn" id="btn-play">
+      <span class="menu-btn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>プレイ
+    </button>
+    <button class="menu-btn" id="btn-gacha">
+      <span class="menu-btn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/></svg></span>ガチャ
+    </button>
+    <button class="menu-btn" id="btn-zukan">
+      <span class="menu-btn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/></svg></span>スキル図鑑
+    </button>
+    <button class="menu-btn" id="btn-ranking">
+      <span class="menu-btn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M5 20h14v-2H5v2zm2-4h10v-2H7v2zM12 2L2 7l10 5 10-5-10-5zm0 2.18L18.18 7 12 9.82 5.82 7 12 4.18z"/></svg></span>ランキング
+    </button>
+    <button class="menu-btn" id="btn-data" style="background:linear-gradient(135deg,#0d9488 0%,#0f766e 100%);box-shadow:0 4px 20px rgba(13,148,136,.25);">
+      <span class="menu-btn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg></span>実績・統計
+    </button>
+    <button class="menu-btn" id="btn-settings">
+      <span class="menu-btn-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></span>設定
+    </button>
+  </div>
+</div>
+
+<!-- ════════ MODE SELECT ════════ -->
+<div id="screen-mode" class="screen">
+  <div class="top-bar">
+    <span class="back-btn" id="mode-back">←</span>
+    <h1>モード選択</h1>
+  </div>
+  <div id="mode-body">
+    <div class="ta-row" id="ta-toggle-row">
+      <div class="ta-label">
+        <div class="ta-main">⏱ タイムアタック</div>
+        <div class="ta-sub">3分間でスコアを競う・OFF</div>
+      </div>
+      <div class="toggle" id="ta-toggle"></div>
+    </div>
+    <div class="mode-card mc-dir1" id="mc-dir1">
+      <div class="mode-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8z"/></svg>
+      </div>
+      <div class="mode-info">
+        <span class="mode-title-en">CLASSIC MODE</span>
+        <div class="mode-title">1方向</div>
+        <div class="mode-desc">上からのみ落下・クラシックスタイル</div>
+        <span class="mode-tag">10×20</span>
+      </div>
+      <div class="mode-arrow">›</div>
+    </div>
+    <div class="mode-card mc-dir2" id="mc-dir2">
+      <div class="mode-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8z"/><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.58L20 12l-8-8z"/></svg>
+      </div>
+      <div class="mode-info">
+        <span class="mode-title-en">DUAL MODE</span>
+        <div class="mode-title">2方向</div>
+        <div class="mode-desc">上下から衝突・中央で激突</div>
+        <span class="mode-tag">10×10</span>
+      </div>
+      <div class="mode-arrow">›</div>
+    </div>
+    <div class="mode-card mc-dir4" id="mc-dir4">
+      <div class="mode-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M20 12l-2-2-5 5V4h-2v11l-5-5-2 2 8 8 8-8z" opacity=".5"/><path d="M12 2L8 6h3v5H5L9 7 7 5 0 12l7 7 2-2-4-4h7v5h-3l4 4 4-4h-3v-5h7l-4 4 2 2 7-7-7-7-2 2 4 4H13V6h3z" opacity=".8"/></svg>
+      </div>
+      <div class="mode-info">
+        <span class="mode-title-en">QUAD MODE</span>
+        <div class="mode-title">4方向</div>
+        <div class="mode-desc">全方向から落下・究極の混沌</div>
+        <span class="mode-tag">15×15</span>
+      </div>
+      <div class="mode-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ SKILL SELECT ════════ -->
+<div id="screen-select" class="screen">
+  <div class="top-bar">
+    <span class="back-btn" id="sel-back">✕</span>
+    <h1>スキル選択</h1>
+  </div>
+  <div id="select-info">スキルを <span id="sel-count">0</span>/3 つ選択中</div>
+  <div class="scroll-body">
+    <div id="select-grid"></div>
+  </div>
+  <div id="select-footer" style="padding:12px;">
+    <button class="btn btn-primary" id="select-start" style="width:100%;padding:16px;font-size:20px;">決定 ▶</button>
+  </div>
+</div>
+
+<!-- ════════ GAME ════════ -->
+<div id="screen-game" class="screen">
+  <div id="game-header">
+    <div>
+      <div id="score-display">SCORE: <span id="score-val">0</span></div>
+      <div id="sub-display">Lv.<span id="lv-val">1</span>　LINES <span id="lines-val">0</span></div>
+    </div>
+    <div id="combo-hud">COMBO<br><span class="combo-val" id="combo-val">×1.0</span></div>
+    <div id="timer-display">3:00</div>
+  </div>
+  <div id="game-body">
+    <div id="play-row">
+      <canvas id="gc"></canvas>
+      <canvas id="fx-canvas"></canvas>
+      <div id="next-panel">
+        <div id="next-label-top">NEXT</div>
+        <div class="next-card first-card" id="nc0"><div class="next-num">1st</div><canvas id="np0"></canvas><div class="next-dir" id="nd0">↓</div></div>
+        <div class="next-card" id="nc1"><div class="next-num">2nd</div><canvas id="np1"></canvas><div class="next-dir" id="nd1">↓</div></div>
+        <div class="next-card" id="nc2"><div class="next-num">3rd</div><canvas id="np2"></canvas><div class="next-dir" id="nd2">↓</div></div>
+      </div>
+    </div>
+    <div id="controls">
+      <button class="ctrl-btn" id="btn-L">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+      </button>
+      <button class="ctrl-btn big" id="btn-R2">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 11-2.1-5.8"/><path d="M21 3v4h-4"/></svg>
+      </button>
+      <button class="ctrl-btn" id="btn-R">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+      </button>
+      <div class="spacer"></div>
+      <button class="ctrl-btn big" id="btn-D">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8z"/></svg>
+      </button>
+      <div class="spacer"></div>
+      <button class="ctrl-btn big" id="btn-board-rotate" style="background:rgba(20,60,20,0.7);border-color:rgba(74,222,128,.3);" title="盤面を回転">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round"><path d="M1 4v6h6"/><path d="M23 20v-6h-6"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/></svg>
+      </button>
+    </div>
+    <div id="skills-row">
+      <button class="skill-btn" id="sk0"><span class="sk-icon">?</span><span class="sk-name">-</span></button>
+      <button class="skill-btn" id="sk1"><span class="sk-icon">?</span><span class="sk-name">-</span></button>
+      <button class="skill-btn" id="sk2"><span class="sk-icon">?</span><span class="sk-name">-</span></button>
+    </div>
+  </div>
+  <div id="timing-overlay">
+    <div id="timing-title">タイミングを合わせろ！</div>
+    <div id="timing-bar-wrap">
+      <div id="timing-zones">
+        <div class="tz miss"></div><div class="tz ok"></div><div class="tz good"></div>
+        <div class="tz perfect"></div><div class="tz good"></div><div class="tz ok"></div><div class="tz miss"></div>
+      </div>
+      <div id="timing-cursor"></div>
+    </div>
+    <div id="timing-result"></div>
+    <div id="timing-combo-info"></div>
+    <button id="timing-tap">TAP!</button>
+  </div>
+  <div id="gameover-overlay">
+    <div id="go-title">GAME OVER</div>
+    <div id="go-score">スコア: <span id="go-score-val">0</span></div>
+    <div id="go-lines">消したライン: <span id="go-lines-val">0</span></div>
+    <div id="go-combo">最高コンボ: <span id="go-combo-val">0</span></div>
+    <div id="go-btns">
+      <button id="go-retry">もう一度</button>
+      <button id="go-menu">メニューへ</button>
+    </div>
+  </div>
+</div>
+<div id="combo-popup"></div>
+<div id="shield-ind"><svg width="80" height="80" viewBox="0 0 24 24" fill="rgba(41,182,246,0.9)"><path d="M12 2L4 6v6c0 5.5 3.5 10.7 8 12 4.5-1.3 8-6.5 8-12V6z"/><path d="M8.5 12l2.5 2.5L15.5 9" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+
+<!-- ガチャ演出オーバーレイ -->
+<div id="ga-pull-overlay">
+  <div id="ga-spin-card"><div class="orb-inner">Q</div></div>
+  <div id="ga-pull-label">ガチャ中<span class="ga-dot">.</span><span class="ga-dot">.</span><span class="ga-dot">.</span></div>
+  <div id="ga-bars">
+    <div class="ga-bar"></div><div class="ga-bar"></div><div class="ga-bar"></div>
+    <div class="ga-bar"></div><div class="ga-bar"></div><div class="ga-bar"></div><div class="ga-bar"></div>
+  </div>
+</div>
+<div id="ga-flash"></div>
+<div id="ga-stars"></div>
+
+<!-- ════════ GACHA ════════ -->
+<div id="screen-gacha" class="screen">
+  <div class="top-bar">
+    <span class="back-btn" id="gacha-back">←</span>
+    <h1>ガチャ</h1>
+    <span class="gem-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="#4ade80" style="flex-shrink:0"><path d="M6 3h12l4 6-10 12L2 9z" opacity=".85"/><path d="M2 9h20M6 3l4 6M18 3l-4 6" stroke="rgba(255,255,255,.3)" stroke-width="1" fill="none"/></svg><span id="gacha-gem-val">0</span></span>
+  </div>
+  <div id="gacha-body">
+    <div id="gacha-stage">
+      <div class="gacha-card" id="gacha-card">
+        <div class="g-face g-back">
+          <div class="g-back-orb"><div class="g-back-q">?</div></div>
+        </div>
+        <div class="g-face g-front" id="g-front">
+          <div class="g-icon" id="g-icon"></div>
+          <div class="g-name" id="g-name">爆破</div>
+          <div class="g-stars" id="g-stars">★★☆</div>
+          <div class="g-dup" id="g-dup"></div>
+        </div>
+      </div>
+    </div>
+    <div id="gacha-msg">タップで引く！</div>
+    <div id="gacha-btns">
+      <button class="gacha-pull-btn" id="btn-pull1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>1回引く <span style="opacity:.7;font-size:13px;margin-left:4px">💎100</span></button>
+      <button class="gacha-pull-btn" id="btn-pull10"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>10連ガチャ <span style="opacity:.7;font-size:13px;margin-left:4px">💎1,000</span></button>
+    </div>
+    <div id="gacha-owned"></div>
+  </div>
+</div>
+
+<!-- ════════ ZUKAN ════════ -->
+<div id="screen-zukan" class="screen">
+  <div class="top-bar">
+    <span class="back-btn" id="zukan-back">←</span>
+    <h1>スキル図鑑</h1>
+    <span id="zukan-count" style="font-size:13px;color:#888;"></span>
+  </div>
+  <div class="scroll-body">
+    <div id="zukan-grid"></div>
+  </div>
+</div>
+<div id="zukan-modal">
+  <div id="zukan-detail">
+    <div id="zd-icon">💣</div>
+    <div id="zd-name">爆破</div>
+    <div id="zd-stars"></div>
+    <div id="zd-desc"></div>
+    <div id="zd-howto"></div>
+    <div id="zd-status"></div>
+    <button id="zd-close">閉じる</button>
+  </div>
+</div>
+
+<!-- ════════ RANKING ════════ -->
+<div id="screen-ranking" class="screen">
+  <div class="top-bar">
+    <span class="back-btn" id="rank-back">←</span>
+    <h1>ランキング</h1>
+  </div>
+  <div id="rank-mode-tabs">
+    <div class="rank-mode-tab active" id="rtab-dir1">1方向<span class="rank-mode-badge">10×20</span></div>
+    <div class="rank-mode-tab" id="rtab-dir2">2方向<span class="rank-mode-badge">10×10</span></div>
+    <div class="rank-mode-tab" id="rtab-dir4">4方向<span class="rank-mode-badge">15×15</span></div>
+  </div>
+  <div class="scroll-body"><div id="rank-list"></div></div>
+</div>
+
+<!-- ════════ SETTINGS ════════ -->
+<div id="screen-settings" class="screen">
+  <div class="top-bar">
+    <span class="back-btn" id="settings-back">←</span>
+    <h1>設定</h1>
+  </div>
+  <div class="scroll-body">
+    <!-- BGM -->
+    <div class="setting-item">
+      <span class="setting-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(167,139,250,.8)" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+      <div style="flex:1;"><div class="setting-label">BGM</div><div class="setting-sub">ゲーム中のバックグラウンドミュージック</div></div>
+      <div class="toggle" id="bgm-toggle"></div>
+    </div>
+    <div class="setting-item">
+      <span class="setting-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg></span>
+      <div style="flex:1;"><div class="setting-label">サウンド ON/OFF</div></div>
+      <div class="toggle" id="sound-toggle"></div>
+    </div>
+    <!-- Volume sliders -->
+    <div class="vol-row">
+      <div class="vol-header">
+        <div class="vol-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg></div>
+        <span class="vol-label">マスター音量</span>
+        <span class="vol-val" id="vol-master-val">70%</span>
+      </div>
+      <div class="vol-slider-wrap">
+        <input type="range" class="vol-slider" id="vol-master" min="0" max="100" value="70">
+      </div>
+    </div>
+    <div class="vol-row">
+      <div class="vol-header">
+        <div class="vol-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="rgba(0,240,255,.7)"><rect x="3" y="10" width="4" height="10" rx="1"/><rect x="10" y="6" width="4" height="14" rx="1"/><rect x="17" y="2" width="4" height="18" rx="1"/></svg></div>
+        <span class="vol-label">ゲームSE</span>
+        <span class="vol-val" id="vol-game-val">80%</span>
+      </div>
+      <div class="vol-slider-wrap">
+        <input type="range" class="vol-slider v-game" id="vol-game" min="0" max="100" value="80">
+      </div>
+    </div>
+    <div class="vol-row">
+      <div class="vol-header">
+        <div class="vol-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="rgba(255,201,64,.7)"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+        <span class="vol-label">スキルSE</span>
+        <span class="vol-val" id="vol-skill-val">80%</span>
+      </div>
+      <div class="vol-slider-wrap">
+        <input type="range" class="vol-slider v-skill" id="vol-skill" min="0" max="100" value="80">
+      </div>
+    </div>
+    <div class="vol-row">
+      <div class="vol-header">
+        <div class="vol-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="rgba(167,139,250,.7)"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div>
+        <span class="vol-label">ガチャSE</span>
+        <span class="vol-val" id="vol-gacha-val">80%</span>
+      </div>
+      <div class="vol-slider-wrap">
+        <input type="range" class="vol-slider v-gacha" id="vol-gacha" min="0" max="100" value="80">
+      </div>
+    </div>
+    <!-- DAS -->
+    <div class="das-row">
+      <div class="das-head">
+        <div class="das-lbl"><span class="das-main">DAS</span><span class="das-sub">長押し開始までの遅延 (Delayed Auto Shift)</span></div>
+        <span class="das-val" id="das-das-val">167ms</span>
+      </div>
+      <input type="range" class="das-slider" id="das-das" min="50" max="400" step="10" value="167">
+    </div>
+    <div class="das-row">
+      <div class="das-head">
+        <div class="das-lbl"><span class="das-main">ARR</span><span class="das-sub">長押し中の繰り返し速度 (Auto Repeat Rate)</span></div>
+        <span class="das-val" id="das-arr-val">33ms</span>
+      </div>
+      <input type="range" class="das-slider" id="das-arr" min="0" max="100" step="5" value="33">
+    </div>
+    <div class="setting-item">
+      <span class="setting-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+      <div style="flex:1;"><div class="setting-label">プレイヤー名</div></div>
+      <input class="name-input" id="player-name-input" maxlength="10" placeholder="名前">
+    </div>
+    <div class="setting-item" style="cursor:pointer;" id="btn-delete-data">
+      <span class="setting-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></span>
+      <div style="flex:1;">
+        <div class="setting-label">データを削除</div>
+        <div class="setting-sub">スキル・スコアがすべて消えます</div>
+      </div>
+      <button class="setting-btn danger">削除</button>
+    </div>
+    <div class="setting-item" style="opacity:.4;">
+      <span class="setting-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></span>
+      <div style="flex:1;">
+        <div class="setting-label">アカウント連携</div>
+        <div class="setting-sub">準備中</div>
+      </div>
+      <button class="setting-btn info" disabled>連携</button>
+    </div>
+    <div style="text-align:center;margin-top:20px;color:#555;font-size:12px;">QUADRIS v1.3</div>
+  </div>
+</div>
+
+<!-- ════════ DATA (統計/実績/デイリー) ════════ -->
+<div id="screen-data" class="screen">
+  <div class="top-bar">
+    <span class="back-btn" id="data-back">←</span>
+    <h1>実績・統計</h1>
+  </div>
+  <div class="tab-row">
+    <div class="tab-btn active" data-tab="stats">統計</div>
+    <div class="tab-btn" data-tab="ach">実績</div>
+    <div class="tab-btn" data-tab="daily">デイリー</div>
+  </div>
+  <div class="scroll-body" style="padding:0;">
+    <div class="tab-pane active" id="tab-stats">
+      <div class="stat-grid" id="stats-grid"></div>
+    </div>
+    <div class="tab-pane" id="tab-ach">
+      <div style="padding:14px;" id="ach-list"></div>
+    </div>
+    <div class="tab-pane" id="tab-daily">
+      <div style="padding:14px;" id="daily-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="ach-toast"><span class="toast-ico">🏆</span><div><div class="toast-lbl" id="ach-toast-name"></div><div class="toast-sub" id="ach-toast-sub"></div></div></div>
+
+<script>
+'use strict';
+// ================================================================
+//  QUADRIS  v1.3  ─ Full Edition
+// ================================================================
+
+// ──────── SVG ICON SYSTEM ────────
+const SVG = {
+  bomb:`<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="14" r="7" fill="currentColor" opacity=".85"/><circle cx="12" cy="14" r="4" fill="rgba(0,0,0,.25)"/><path d="M16 8l2.5-2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="5" r="2" fill="#ffc940"/><path d="M14.5 8.5l1-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  freeze:`<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5.64" y1="5.64" x2="18.36" y2="18.36"/><line x1="18.36" y1="5.64" x2="5.64" y2="18.36"/><circle cx="12" cy="2" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="22" r="1.5" fill="currentColor" stroke="none"/><circle cx="2" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="22" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="5.64" cy="5.64" r="1.2" fill="currentColor" stroke="none"/><circle cx="18.36" cy="18.36" r="1.2" fill="currentColor" stroke="none"/><circle cx="18.36" cy="5.64" r="1.2" fill="currentColor" stroke="none"/><circle cx="5.64" cy="18.36" r="1.2" fill="currentColor" stroke="none"/></svg>`,
+  erase:`<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16l10-10 7 7-3 3" fill="currentColor" opacity=".25"/><path d="M20 20H7L3 16l10-10 7 7-3 3"/><path d="M6 14l4 4"/></svg>`,
+  double:`<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none"><text x="2" y="16" font-size="13" font-weight="900" fill="currentColor" font-family="Orbitron,Arial">×2</text><path d="M20 4l-4 4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".6"/></svg>`,
+  shield:`<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 6v6c0 5.5 3.5 10.7 8 12 4.5-1.3 8-6.5 8-12V6z" fill="currentColor" opacity=".25" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 2L4 6v6c0 5.5 3.5 10.7 8 12 4.5-1.3 8-6.5 8-12V6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5L15.5 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  lightning:`<svg width="100%" height="100%" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z" opacity=".9"/></svg>`,
+  tornado:`<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><line x1="21" y1="4" x2="3" y2="4"/><line x1="18" y1="9" x2="6" y2="9"/><line x1="15.5" y1="14" x2="8.5" y2="14"/><line x1="13" y1="19" x2="11" y2="19"/></svg>`,
+  prophecy:`<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="11" rx="9" ry="6" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="11" r="3" fill="currentColor" opacity=".7"/><circle cx="12" cy="11" r="1.2" fill="#fff" opacity=".6"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+  gem:`<svg width="100%" height="100%" viewBox="0 0 24 24" fill="none"><path d="M6 3h12l4 6-10 12L2 9z" fill="currentColor" opacity=".8" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2 9h20M6 3l4 6M18 3l-4 6" stroke="rgba(255,255,255,.4)" stroke-width="1" stroke-linecap="round"/><path d="M12 21V9" stroke="rgba(255,255,255,.2)" stroke-width=".8"/></svg>`,
+  blaze:`<svg width="100%" height="100%" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c0 3.5-4 6-4 9.5a4 4 0 008 0c0-1.5-1-2.5-1-4 1.5 1.5 2 3 2 4a6 6 0 01-12 0C5 7 9 5 9 2c0 2.5 3 4.5 3 7.5 0-2 0-4.5 0-7.5z" opacity=".9"/></svg>`,
+  // UI icons
+  gem_ui:`<svg width="100%" height="100%" viewBox="0 0 24 24" fill="#4ade80"><path d="M6 3h12l4 6-10 12L2 9z" opacity=".85" stroke="#4ade80" stroke-width="1" stroke-linejoin="round"/><path d="M2 9h20M6 3l4 6M18 3l-4 6" stroke="rgba(255,255,255,.3)" stroke-width=".8"/></svg>`,
+};
+
+function skillSVG(id, size=28){
+  const svg = SVG[id] || `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor" opacity=".5"/></svg>`;
+  return `<div class="sk-svg" style="width:${size}px;height:${size}px;color:${skillById(id)?.color||'#fff'}">${svg}</div>`;
+}
+
+// ──────── SKILL DEFINITIONS ────────
+const SKILL_DEFS = [
+  {id:'bomb',    name:'爆破',  icon:'💣', rarity:2,
+   desc:'盤面中央付近の3×3エリアを爆破して全消去する。',
+   howto:'ブロックが中央に積み上がったときに最大効果。周囲を一掃できる。',color:'#ff6d00'},
+  {id:'freeze',  name:'凍結',  icon:'❄️', rarity:1,
+   desc:'5秒間、ピースの落下が完全に停止する。',
+   howto:'次のピース配置を考える時間を稼げる。ピンチのとき用。',color:'#80d8ff'},
+  {id:'erase',   name:'消去',  icon:'✨', rarity:1,
+   desc:'最も多くブロックが詰まっている行を1行消去する。',
+   howto:'積み上がったラインを素早く解消できる基本スキル。',color:'#e040fb'},
+  {id:'double',  name:'2倍',   icon:'×2', rarity:2,
+   desc:'次のライン消しスコアをコンボ倍率も含めて2倍にする。',
+   howto:'コンボ中かつタイミングPERFECTと組み合わせると爆発的スコアに！',color:'#ffd600'},
+  {id:'shield',  name:'盾',    icon:'🛡️', rarity:2,
+   desc:'1回だけ「枠外ゲームオーバー」を防ぐ。発動後は消費される。',
+   howto:'貫通しそうな局面で自動発動する保険スキル。',color:'#29b6f6'},
+  {id:'lightning',name:'電撃', icon:'⚡', rarity:3,
+   desc:'盤面で最も多い色のブロックをすべて消去する。',
+   howto:'レア★3。多色ブロックが積まれたとき最大の効果を発揮する。',color:'#ffee58'},
+  {id:'tornado', name:'竜巻',  icon:'🌀', rarity:2,
+   desc:'盤面のすべてのブロックをランダムに再配置する。',
+   howto:'詰まった盤面をリセットできるが配置は予測不可。使いどころを選べ。',color:'#80cbc4'},
+  {id:'prophecy',name:'予言',  icon:'🔮', rarity:3,
+   desc:'30秒間、NEXTピースを5個先まで表示する。',
+   howto:'レア★3。先読みが可能になり戦略的な配置ができる。',color:'#ce93d8'},
+  {id:'gem',     name:'宝石',  icon:'💎', rarity:1,
+   desc:'即座にスコア+500、💎ジェム+10を得る。',
+   howto:'手軽に使えるスコアブースト。ランキング狙いで重宝する。',color:'#4db6ac'},
+  {id:'blaze',   name:'炎上',  icon:'🔥', rarity:3,
+   desc:'外周2列（上下左右）のブロックをすべて消去する。',
+   howto:'レア★3。入口付近が塞がってきたとき使うと一気に解放できる。',color:'#ef5350'},
+];
+const RARITY_STARS=['','★☆☆','★★☆','★★★'];
+const RARITY_RATES=[0,0.60,0.30,0.10]; // index=rarity
+function skillById(id){ return SKILL_DEFS.find(s=>s.id===id); }
+
+// ──────── MODE CONFIG ────────
+const MODES = {
+  dir1:{ dirs:[0],          GW:10, GH:20, name:'1方向', grid:'10×20', initCross:false },
+  dir2:{ dirs:[0,2],        GW:10, GH:10, name:'2方向', grid:'10×10', initCross:false },
+  dir4:{ dirs:[0,1,2,3],   GW:15, GH:15, name:'4方向', grid:'15×15', initCross:true  },
+};
+let currentMode='dir4';
+let GRIDW=15, GRIDH=15, activeDirs=[0,1,2,3];
+
+function applyMode(key){
+  currentMode=key;
+  const m=MODES[key];
+  GRIDW=m.GW; GRIDH=m.GH; activeDirs=m.dirs;
+}
+
+// ──────── SAVE DATA ────────
+const SAVE_KEY='quadris_save';
+let save={};
+function loadSave(){
+  try{ save=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'); }catch(e){save={};}
+  save.gems    = save.gems    ?? 300;
+  save.owned   = save.owned   ?? [];
+  save.name    = save.name    ?? 'プレイヤー';
+  save.sound   = save.sound   ?? true;
+  save.volumes = save.volumes ?? {master:70,game:80,skill:80,gacha:80};
+  // Per-mode scores
+  if(!save.scores||Array.isArray(save.scores)){
+    save.scores={dir1:[],dir2:[],dir4:[]};
+  }
+  save.scores.dir1 = save.scores.dir1 ?? [];
+  save.scores.dir2 = save.scores.dir2 ?? [];
+  save.scores.dir4 = save.scores.dir4 ?? [];
+}
+function writeSave(){ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }
+function hasSkill(id){ return save.owned.includes(id); }
+function addSkill(id){ if(!hasSkill(id)) save.owned.push(id); writeSave(); }
+
+// Volume helper
+function getVol(category, base){
+  if(!save.sound) return 0;
+  const master=(save.volumes?.master??70)/100;
+  const cat=(save.volumes?.[category]??80)/100;
+  return base*master*cat;
+}
+
+// ──────── SCREEN MANAGER ────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+
+// ──────── AUDIO ────────
+let audioCtx;
+function getAudioCtx(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+function playTone(freq,dur,vol=0.3,type='square',fadeOut=true){
+  if(!save.sound) return;
+  try{
+    const ctx=getAudioCtx();
+    const osc=ctx.createOscillator();
+    const gain=ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type=type; osc.frequency.value=freq;
+    gain.gain.value=vol;
+    if(fadeOut) gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dur);
+    osc.start(); osc.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+function playSnd(name){
+  if(!save.sound) return;
+  switch(name){
+    case 'land':    playTone(120,.12,getVol('game',.15),'sine',true); break;
+    case 'clear1':  playTone(440,.1,getVol('game',.3));
+                    setTimeout(()=>playTone(660,.15,getVol('game',.3)),80); break;
+    case 'clear2':  [440,550,660,880].forEach((f,i)=>setTimeout(()=>playTone(f,.18,getVol('game',.3)),i*60)); break;
+    case 'combo':   [660,880,1100].forEach((f,i)=>setTimeout(()=>playTone(f,.15,getVol('game',.35)),i*50)); break;
+    case 'perfect': playTone(1320,.3,getVol('game',.4),'sine'); break;
+    case 'skill':   [330,440,550].forEach((f,i)=>setTimeout(()=>playTone(f,.2,getVol('skill',.4),'triangle'),i*40)); break;
+    case 'shield':  playTone(220,.4,getVol('skill',.4),'sine'); break;
+    case 'gameover':[440,330,220,110].forEach((f,i)=>setTimeout(()=>playTone(f,.25,getVol('game',.4),'sawtooth'),i*120)); break;
+    case 'gacha1':  [440,550,660].forEach((f,i)=>setTimeout(()=>playTone(f,.18,getVol('gacha',.32)),i*80)); break;
+    case 'gacha2':  [440,550,660,770,880].forEach((f,i)=>setTimeout(()=>playTone(f,.18,getVol('gacha',.36),'triangle'),i*65)); break;
+    case 'gacha3':  [330,440,550,660,770,880,1100,1320].forEach((f,i)=>setTimeout(()=>playTone(f,.2,getVol('gacha',.45),'sine'),i*55)); break;
+    case 'gacha-suspense':{
+      let t2=0; const beats=[300,280,250,210,160,110,70,40,20];
+      beats.forEach(d=>{setTimeout(()=>playTone(220+Math.random()*100,.06,getVol('gacha',.2),'square'),t2);t2+=d;});
+      break;
+    }
+  }
+}
+
+// ──────── PARTICLES (FX Canvas) ────────
+let fxCanvas,fxCtx;
+let particles=[];
+function initFX(){
+  fxCanvas=document.getElementById('fx-canvas');
+  fxCtx=fxCanvas.getContext('2d');
+  fxCanvas.width=document.getElementById('gc').width;
+  fxCanvas.height=document.getElementById('gc').height;
+  fxCanvas.style.left='0'; fxCanvas.style.top='0';
+  requestAnimationFrame(fxLoop);
+}
+function spawnParticles(x,y,color,count=12){
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2;
+    const sp=2+Math.random()*4;
+    particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+      life:1,color,size:3+Math.random()*4});
+  }
+}
+function spawnLineCleared(rows,cols,cs){
+  rows.forEach(r=>spawnParticles(fxCanvas.width/2,(r+.5)*cs,'#ffd600',16));
+  cols.forEach(c=>spawnParticles((c+.5)*cs,fxCanvas.height/2,'#00e5ff',16));
+}
+function fxLoop(){
+  fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.15; p.life-=0.035;
+    fxCtx.globalAlpha=Math.max(0,p.life);
+    fxCtx.fillStyle=p.color;
+    fxCtx.beginPath();
+    fxCtx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);
+    fxCtx.fill();
+  });
+  fxCtx.globalAlpha=1;
+  requestAnimationFrame(fxLoop);
+}
+// Combo popup
+function showComboPopup(cnt,mult){
+  const el=document.getElementById('combo-popup');
+  const colors=['','#fff','#ffd600','#ff9800','#ef5350','#e91e63'];
+  const col=colors[Math.min(cnt,5)];
+  el.textContent=`COMBO ${cnt}！ ×${mult.toFixed(1)}`;
+  el.style.color=col;
+  el.style.textShadow=`0 0 20px ${col}`;
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+}
+// Canvas shake
+function shakeCanvas(){
+  const gc=document.getElementById('gc');
+  gc.style.transition='none';
+  let i=0;
+  const iv=setInterval(()=>{
+    gc.style.transform=`translate(${(Math.random()-.5)*8}px,${(Math.random()-.5)*8}px)`;
+    if(++i>6){clearInterval(iv);gc.style.transform='';}
+  },50);
+}
+
+// ──────── GACHA ────────
+let gachaBusy=false;
+
+function gachaRoll(){
+  const r=Math.random();
+  let rarity;
+  if(r<RARITY_RATES[1]) rarity=1;
+  else if(r<RARITY_RATES[1]+RARITY_RATES[2]) rarity=2;
+  else rarity=3;
+  const pool=SKILL_DEFS.filter(s=>s.rarity===rarity);
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+async function doPull(count){
+  if(gachaBusy) return;
+  const cost=count===1?100:1000;
+  if(save.gems<cost){
+    document.getElementById('gacha-msg').textContent='💎が足りません！プレイしてジェムを稼ごう';
+    return;
+  }
+  gachaBusy=true;
+  setGachaButtons(false);
+
+  save.gems-=cost; writeSave(); updateGemDisplay();
+
+  // ─── 結果を先に計算 ───
+  let results=[];
+  for(let i=0;i<count;i++){
+    if(count===10&&i===9){
+      const r=Math.random()<RARITY_RATES[3]?3:2;
+      results.push(SKILL_DEFS.filter(s=>s.rarity>=r)[Math.floor(Math.random()*SKILL_DEFS.filter(s=>s.rarity>=r).length)]);
+    } else results.push(gachaRoll());
+  }
+  results.sort((a,b)=>b.rarity-a.rarity);
+  const best=results[0];
+
+  // ─── 演出フェーズ1: スピン開始 ───
+  const overlay=document.getElementById('ga-pull-overlay');
+  const spinCard=document.getElementById('ga-spin-card');
+  spinCard.className=best.rarity===3?'r3-spin':'';
+  overlay.classList.add('show');
+
+  // 引き数に合わせてラベルを変える
+  document.getElementById('ga-pull-label').innerHTML=
+    count===10?`10連ガチャ中<span class="ga-dot">.</span><span class="ga-dot">.</span><span class="ga-dot">.</span>`
+              :`ガチャ中<span class="ga-dot">.</span><span class="ga-dot">.</span><span class="ga-dot">.</span>`;
+
+  // ─── サスペンス音（テンポ加速）───
+  playSnd('gacha-suspense');
+
+  // ─── 待機（10連は長め）───
+  const wait=count===10?3200:2200;
+  await sleep(wait);
+
+  // ─── 演出フェーズ2: フラッシュ ───
+  overlay.classList.remove('show');
+  const flash=document.getElementById('ga-flash');
+  flash.className=''; void flash.offsetWidth;
+  flash.className='active '+['','r1','r2','r3'][best.rarity];
+  await sleep(100);
+
+  // ─── 演出フェーズ3: カード公開 ───
+  // カードのフロントをセット（フリップ前に）
+  const card=document.getElementById('gacha-card');
+  const front=document.getElementById('g-front');
+  const rCard=['','r1-card','r2-card','r3-card'][best.rarity];
+  const isNew=!hasSkill(best.id);
+
+  // スキル付与
+  results.forEach(sk=>{
+    if(!hasSkill(sk.id)) addSkill(sk.id);
+    else{save.gems+=50;writeSave();}
+  });
+  updateGemDisplay();
+  updateDailyProgress('gacha',1);
+  checkAchievements();
+
+  front.className='g-face g-front '+rCard;
+  const gIconEl=document.getElementById('g-icon');
+  gIconEl.innerHTML=`<div style="width:60px;height:60px;color:${best.color}">${SVG[best.id]||''}</div>`;
+  document.getElementById('g-name').textContent=best.name;
+  document.getElementById('g-stars').textContent=RARITY_STARS[best.rarity];
+  document.getElementById('g-stars').className='g-stars '+(['','r1','r2','r3'][best.rarity]);
+  document.getElementById('g-dup').textContent=isNew?'🆕 NEW！':'（重複 → 💎+50返還）';
+
+  // フリップ
+  card.classList.remove('flipped');
+  void card.offsetWidth;
+  await sleep(80);
+  card.classList.add('flipped');
+
+  // ─── 演出フェーズ4: 効果音＋星エフェクト ───
+  await sleep(350);
+  if(best.rarity===3){
+    playSnd('gacha3');
+    spawnGachaStars(16, '✦', best.color);
+    front.classList.add('glow');
+  } else if(best.rarity===2){
+    playSnd('gacha2');
+    spawnGachaStars(8, '◆', '#3b82f6');
+    front.classList.add('glow');
+  } else {
+    playSnd('gacha1');
+    spawnGachaStars(4, '·', '#94a3b8');
+    front.classList.add('glow');
+  }
+
+  const msg=document.getElementById('gacha-msg');
+  msg.textContent=count>=10?`${best.icon} ${best.name}（最高レア）が出た！`:`${best.icon} ${best.name}`;
+  msg.style.color=best.rarity===3?'#ffd600':best.rarity===2?'#64b5f6':'#ccc';
+
+  document.getElementById('gacha-owned').textContent=`所持スキル: ${save.owned.length}/${SKILL_DEFS.length}種`;
+
+  gachaBusy=false;
+  setGachaButtons(true);
+}
+
+function setGachaButtons(enabled){
+  document.getElementById('btn-pull1').disabled=!enabled;
+  document.getElementById('btn-pull10').disabled=!enabled;
+}
+
+function spawnGachaStars(count, sym, color='#ffc940'){
+  const cont=document.getElementById('ga-stars');
+  cont.innerHTML='';
+  for(let i=0;i<count;i++){
+    const s=document.createElement('div');
+    s.className='ga-star';
+    s.textContent=sym;
+    s.style.left=(8+Math.random()*84)+'%';
+    s.style.bottom=(15+Math.random()*40)+'%';
+    s.style.animationDelay=(Math.random()*.7)+'s';
+    s.style.fontSize=(14+Math.random()*22)+'px';
+    s.style.color=color;
+    s.style.textShadow=`0 0 12px ${color}`;
+    s.style.fontWeight='900';
+    cont.appendChild(s);
+    setTimeout(()=>s.remove(),2200);
+  }
+}
+
+function revealGacha(sk,isMulti){} // 旧関数（互換用）
+
+function initGachaScreen(){
+  updateGemDisplay();
+  document.getElementById('gacha-card').classList.remove('flipped');
+  document.getElementById('gacha-msg').textContent='タップして引こう！';
+  document.getElementById('gacha-owned').textContent=`所持スキル: ${save.owned.length}/${SKILL_DEFS.length}種`;
+}
+function updateGemDisplay(){
+  document.getElementById('title-gem-val').textContent=save.gems;
+  document.getElementById('gacha-gem-val').textContent=save.gems;
+}
+function gemBadgeHTML(id){
+  return `<span class="gem-badge"><span style="width:16px;height:16px;display:inline-flex;align-items:center;vertical-align:middle">${SVG.gem_ui}</span> <span id="${id}">0</span></span>`;
+}
+
+// ──────── ZUKAN ────────
+function renderZukan(){
+  const grid=document.getElementById('zukan-grid');
+  grid.innerHTML='';
+  document.getElementById('zukan-count').textContent=`${save.owned.length}/${SKILL_DEFS.length}`;
+  SKILL_DEFS.forEach(sk=>{
+    const locked=!hasSkill(sk.id);
+    const div=document.createElement('div');
+    div.className='zk-card'+(locked?' zk-locked':'');
+    div.innerHTML=`<div class="zk-ic" style="${locked?'':`background:${sk.color}18;border:1px solid ${sk.color}33`}">${locked?`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>`:skillSVG(sk.id,26)}</div>
+      <div class="zk-info">
+        <div class="zk-name">${locked?'???':sk.name}</div>
+        <div class="zk-st ${['','r1','r2','r3'][sk.rarity]}">${RARITY_STARS[sk.rarity]}</div>
+      </div>`;
+    div.addEventListener('click',()=>showSkillDetail(sk,locked));
+    grid.appendChild(div);
+  });
+}
+function showSkillDetail(sk,locked){
+  const iconEl=document.getElementById('zd-icon');
+  if(locked){
+    iconEl.innerHTML=`<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>`;
+    iconEl.style.background='rgba(255,255,255,.04)';iconEl.style.borderColor='rgba(255,255,255,.08)';
+  } else {
+    iconEl.innerHTML=`<div style="width:56px;height:56px;color:${sk.color}">${SVG[sk.id]||''}</div>`;
+    iconEl.style.background=sk.color+'18';iconEl.style.borderColor=sk.color+'44';
+  }
+  document.getElementById('zd-name').textContent=locked?'???':sk.name;
+  document.getElementById('zd-stars').textContent=RARITY_STARS[sk.rarity];
+  document.getElementById('zd-stars').className=locked?'r1':['','r1','r2','r3'][sk.rarity];
+  document.getElementById('zd-desc').textContent=locked?'ガチャで入手するとスキルの詳細が見られます。':sk.desc;
+  document.getElementById('zd-howto').textContent=locked?'':('💡 '+sk.howto);
+  document.getElementById('zd-status').textContent=locked?'🔒 未入手':`✅ 入手済み`;
+  document.getElementById('zd-status').style.color=locked?'#888':'#4caf50';
+  document.getElementById('zukan-modal').classList.add('show');
+}
+
+// ──────── SKILL SELECT ────────
+let selectedSkills=[];
+function renderSkillSelect(){
+  selectedSkills=[];
+  const grid=document.getElementById('select-grid');
+  grid.innerHTML='';
+  // 所持スキルのみ表示
+  const owned=SKILL_DEFS.filter(s=>hasSkill(s.id));
+  if(owned.length===0){
+    grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:30px;color:#888;">スキルがありません。<br>ガチャで入手しましょう！<br><span style="font-size:13px;color:#666;">スキルなしでも開始できます</span></div>';
+    return;
+  }
+  owned.forEach(sk=>{
+    const div=document.createElement('div');
+    div.className='sel-card';
+    div.dataset.id=sk.id;
+    div.innerHTML=`<div class="sk-ic" style="background:${sk.color}22;border:1px solid ${sk.color}44">${skillSVG(sk.id,28)}</div>
+      <div class="sk-nm">${sk.name}</div>
+      <div class="sk-st ${['','r1','r2','r3'][sk.rarity]}" style="font-size:11px;">${RARITY_STARS[sk.rarity]}</div>`;
+    div.addEventListener('click',()=>toggleSelectSkill(sk.id,div));
+    grid.appendChild(div);
+  });
+  updateSelCount();
+}
+function toggleSelectSkill(id,div){
+  if(div.classList.contains('selected')){
+    selectedSkills=selectedSkills.filter(i=>i!==id);
+    div.classList.remove('selected');
+  } else {
+    if(selectedSkills.length>=3) return;
+    selectedSkills.push(id);
+    div.classList.add('selected');
+  }
+  updateSelCount();
+}
+function updateSelCount(){
+  document.getElementById('sel-count').textContent=selectedSkills.length;
+  document.getElementById('select-start').disabled=false;
+}
+
+// ──────── RANKING ────────
+let rankMode='dir1';
+function addScore(sc,lines,maxCombo){
+  const key=currentMode;
+  save.scores[key].push({name:save.name,score:sc,lines,combo:maxCombo,date:Date.now()});
+  save.scores[key].sort((a,b)=>b.score-a.score);
+  save.scores[key]=save.scores[key].slice(0,20);
+  writeSave();
+  const earned=Math.floor(sc/100);
+  save.gems+=earned; writeSave(); updateGemDisplay();
+  return earned;
+}
+function renderRanking(mode){
+  rankMode=mode||rankMode;
+  // Update tab highlight
+  ['dir1','dir2','dir4'].forEach(k=>{
+    document.getElementById('rtab-'+k)?.classList.toggle('active',k===rankMode);
+  });
+  const list=document.getElementById('rank-list');
+  list.innerHTML='';
+  const scores=save.scores[rankMode]||[];
+  if(scores.length===0){
+    const m=MODES[rankMode];
+    list.innerHTML=`<div style="text-align:center;padding:36px;color:rgba(255,255,255,.3);font-family:Rajdhani,sans-serif;">${m.name}モードのスコアはまだありません。<br>プレイしてランクインしよう！</div>`;
+    return;
+  }
+  scores.forEach((s,i)=>{
+    const numCls=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const isMe=s.name===save.name;
+    const div=document.createElement('div');
+    div.className='rank-item'+(isMe?' rank-mine':'');
+    div.innerHTML=`<div class="rank-num ${numCls}">${i+1}</div>
+      <div class="rank-info">
+        <div class="rank-name">${s.name}${isMe?' ★':''}</div>
+        <div class="rank-score">LINES:${s.lines} COMBO:${s.combo} ${new Date(s.date).toLocaleDateString('ja-JP')}</div>
+      </div>
+      <div style="font-size:16px;font-weight:700;font-family:Orbitron,sans-serif;">${s.score.toLocaleString()}</div>`;
+    list.appendChild(div);
+  });
+}
+
+// ──────── SETTINGS ────────
+function renderSettings(){
+  const tog=document.getElementById('sound-toggle');
+  tog.className='toggle'+(save.sound?' on':'');
+  document.getElementById('player-name-input').value=save.name;
+  // Volume sliders
+  const vols=save.volumes;
+  ['master','game','skill','gacha'].forEach(k=>{
+    const sl=document.getElementById('vol-'+k);
+    const vl=document.getElementById('vol-'+k+'-val');
+    if(sl){ sl.value=vols[k]??70; }
+    if(vl){ vl.textContent=(vols[k]??70)+'%'; }
+  });
+  const bgmTog=document.getElementById('bgm-toggle');
+  if(bgmTog) bgmTog.className='toggle'+(save.bgm?' on':'');
+  // DAS sliders value sync
+  ['das','arr'].forEach(k=>{
+    const sl=document.getElementById('das-'+k);
+    const vl=document.getElementById('das-'+k+'-val');
+    if(sl){ sl.value=save.das?.[k]??(k==='das'?167:33); }
+    if(vl){ vl.textContent=(save.das?.[k]??(k==='das'?167:33))+'ms'; }
+  });
+}
+
+// ================================================================
+//  GAME ENGINE
+// ================================================================
+// GRIDW / GRIDH are set by applyMode() — see MODE CONFIG above
+const PTYPES=['I','O','T','S','Z','J','L'];
+const BASE={
+  I:[[1,1,1,1]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1]],
+  S:[[0,1,1],[1,1,0]],Z:[[1,1,0],[0,1,1]],J:[[1,0,0],[1,1,1]],L:[[0,0,1],[1,1,1]]
+};
+const CLR={I:'#00e5ff',O:'#ffd600',T:'#aa00ff',S:'#00c853',Z:'#f44336',J:'#2979ff',L:'#ff6d00'};
+const FWD=[{x:0,y:1},{x:1,y:0},{x:0,y:-1},{x:-1,y:0}];
+const PERP_L=[{x:-1,y:0},{x:0,y:-1},{x:-1,y:0},{x:0,y:1}];
+const PERP_R=[{x:1,y:0},{x:0,y:1},{x:1,y:0},{x:0,y:-1}];
+const ARROWS=['↓','→','↑','←'];
+const DIR_CLR=['#e94560','#ff9800','#00e5ff','#b388ff'];
+const INIT_CLR='#2e2e52';
+
+const canvas=document.getElementById('gc');
+const ctx=canvas.getContext('2d');
+const npCanvases=[0,1,2].map(i=>document.getElementById('np'+i));
+const npCtxs=npCanvases.map(c=>c.getContext('2d'));
+let CS,NCS;
+
+// Game state
+let board,piece,queue;
+let score,lines,level,dropMs;
+let phase; // 'play'|'timing'|'over'
+let frozenUntil,doubleNext;
+let activeSkills=[]; // [{def, used}]
+let shieldActive=false;
+let prophecyActive=false; // show 5 next
+let comboCount=0,maxCombo=0;
+let dropTmr,raf;
+let tPos,tVel,tRaf,pendScore,pendLines;
+
+// ── shape utils ──
+function rotateCW(sh){
+  const R=sh.length,C=sh[0].length;
+  return Array.from({length:C},(_,c)=>Array.from({length:R},(_,r)=>sh[R-1-r][c]));
+}
+function shapeForDir(type,dir){
+  let sh=BASE[type].map(r=>[...r]);
+  for(let i=0;i<dir;i++) sh=rotateCW(sh);
+  return sh;
+}
+function makePiece(type,dir){
+  const sh=shapeForDir(type,dir);
+  const H=sh.length,W=sh[0].length;
+  let x,y;
+  switch(dir){
+    case 0:x=Math.floor((GRIDW-W)/2);y=-H;break;
+    case 1:x=-W;y=Math.floor((GRIDH-H)/2);break;
+    case 2:x=Math.floor((GRIDW-W)/2);y=GRIDH;break;
+    case 3:x=GRIDW;y=Math.floor((GRIDH-H)/2);break;
+  }
+  return{type,dir,shape:sh,x,y,color:CLR[type]};
+}
+function randType(){return PTYPES[Math.floor(Math.random()*PTYPES.length)];}
+function randDir(){return activeDirs[Math.floor(Math.random()*activeDirs.length)];}
+function randEntry(){return{type:randType(),dir:randDir()};}
+function cells(p){
+  const res=[];
+  for(let r=0;r<p.shape.length;r++)
+    for(let c=0;c<p.shape[r].length;c++)
+      if(p.shape[r][c]) res.push({x:p.x+c,y:p.y+r});
+  return res;
+}
+function isOK(p){
+  for(const{x,y}of cells(p)){
+    if(p.dir===0||p.dir===2){if(x<0||x>=GRIDW)return false;}
+    else{if(y<0||y>=GRIDH)return false;}
+    if(x>=0&&y>=0&&x<GRIDW&&y<GRIDH&&board[y][x])return false;
+  }
+  return true;
+}
+function canFwd(p){
+  const d=FWD[p.dir];
+  for(const{x,y}of cells(p)){
+    const nx=x+d.x,ny=y+d.y;
+    if(p.dir===0&&ny>=GRIDH)return false;
+    if(p.dir===1&&nx>=GRIDW)return false;
+    if(p.dir===2&&ny<0)return false;
+    if(p.dir===3&&nx<0)return false;
+    if(nx>=0&&ny>=0&&nx<GRIDW&&ny<GRIDH&&board[ny][nx])return false;
+  }
+  return true;
+}
+function pieceExited(p){
+  return cells(p).every(({x,y})=>{
+    if(p.dir===0)return y>=GRIDH;
+    if(p.dir===1)return x>=GRIDW;
+    if(p.dir===2)return y<0;
+    if(p.dir===3)return x<0;
+    return false;
+  });
+}
+
+// ── resize ──
+function resize(){
+  const wrap=document.getElementById('game-body');
+  const ctrls=document.getElementById('controls');
+  const skRow=document.getElementById('skills-row');
+  const totalH=(wrap.clientHeight||window.innerHeight*.80);
+  const ctrlH=ctrls.offsetHeight||58;
+  const skH=skRow.offsetHeight||68;
+  const npW=76;
+  const availH=totalH-ctrlH-skH-28;
+  const availW=(wrap.clientWidth||window.innerWidth)-npW-16;
+  // GRIDW × GRIDH 両方に収まる最大のCS
+  CS=Math.max(10,Math.min(Math.floor(availH/GRIDH),Math.floor(availW/GRIDW)));
+  NCS=Math.max(6,Math.floor(CS*.38));
+  canvas.width=CS*GRIDW; canvas.height=CS*GRIDH;
+  const npSize=NCS*4;
+  npCanvases.forEach(c=>{c.width=npSize;c.height=npSize;});
+  if(fxCanvas){fxCanvas.width=canvas.width;fxCanvas.height=canvas.height;}
+}
+
+// ── init board ──
+function initBoard(){
+  board=Array.from({length:GRIDH},()=>Array(GRIDW).fill(null));
+  if(MODES[currentMode].initCross){
+    const cx=Math.floor(GRIDW/2),cy=Math.floor(GRIDH/2),span=3;
+    for(let i=cx-span;i<=cx+span;i++) board[cy][i]=INIT_CLR;
+    for(let i=cy-span;i<=cy+span;i++) board[i][cx]=INIT_CLR;
+  }
+}
+
+// ── new game ──
+function startGame(skillIds){
+  initBoard();
+  score=0;lines=0;level=1;dropMs=750;phase='play';
+  frozenUntil=0;doubleNext=false;shieldActive=false;prophecyActive=false;
+  comboCount=0;maxCombo=0;
+  particles=[];
+  // ボードローテーションボタンは正方形グリッドのみ有効
+  const rotBtn=document.getElementById('btn-board-rotate');
+  if(rotBtn){rotBtn.style.display=GRIDW===GRIDH?'':'none';}
+
+  // Setup selected skills
+  activeSkills=skillIds.map(id=>({def:skillById(id),used:false}));
+  renderGameSkills();
+  updateHUD();
+
+  document.getElementById('gameover-overlay').classList.remove('show');
+  document.getElementById('timing-overlay').classList.remove('show');
+
+  queue=[randEntry(),randEntry(),randEntry(),randEntry(),randEntry()];
+  spawnPiece();
+  startDrop();
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(loop);
+  initFX();
+  if(timeAttackOn) startTimeAttackTimer();
+  else stopTimeAttackTimer();
+  if(save.bgm) playBGM(); else stopBGM();
+}
+
+// ── spawn ──
+function spawnPiece(){
+  const entry=queue.shift();
+  queue.push(randEntry());
+  piece=makePiece(entry.type,entry.dir);
+  renderQueue();
+}
+
+// ── NEXT panel ──
+function renderQueue(){
+  const showN=prophecyActive?5:3;
+  // Only use first 3 next cards in UI
+  queue.slice(0,3).forEach((entry,i)=>{
+    const c=npCtxs[i],sz=NCS*4;
+    c.clearRect(0,0,sz,sz);
+    c.fillStyle='#0a0a18';c.fillRect(0,0,sz,sz);
+    const sh=shapeForDir(entry.type,entry.dir);
+    const H=sh.length,W=sh[0].length;
+    const ox=Math.floor((4-W)/2),oy=Math.floor((4-H)/2);
+    for(let r=0;r<H;r++) for(let cc=0;cc<W;cc++){
+      if(!sh[r][cc]) continue;
+      const px=(ox+cc)*NCS,py=(oy+r)*NCS;
+      c.fillStyle=CLR[entry.type];
+      c.fillRect(px+1,py+1,NCS-2,NCS-2);
+      c.fillStyle='rgba(255,255,255,.25)';
+      c.fillRect(px+2,py+2,NCS-3,3);
+    }
+    const dirEl=document.getElementById('nd'+i);
+    dirEl.textContent=ARROWS[entry.dir];
+    dirEl.style.color=DIR_CLR[entry.dir];
+    const card=document.getElementById('nc'+i);
+    card.style.borderColor=i===0?'#e94560':'#2a2a5a';
+    card.style.boxShadow=i===0?'0 0 8px rgba(233,69,96,.4)':'none';
+    card.style.opacity=i===0?'1':i===1?'0.82':'0.60';
+  });
+}
+
+// ── drop ──
+function startDrop(){clearInterval(dropTmr);dropTmr=setInterval(tick,dropMs);}
+function tick(){if(phase!=='play')return;if(Date.now()<frozenUntil)return;step();}
+function step(){
+  if(!piece)return;
+  if(pieceExited(piece)){
+    if(shieldActive){
+      shieldActive=false;
+      playSnd('shield');
+      document.getElementById('shield-ind').classList.remove('flash');
+      void document.getElementById('shield-ind').offsetWidth;
+      document.getElementById('shield-ind').classList.add('flash');
+      piece=null; spawnPiece(); return;
+    }
+    endGame(); return;
+  }
+  if(canFwd(piece)){piece.x+=FWD[piece.dir].x;piece.y+=FWD[piece.dir].y;}
+  else{playSnd('land');place();}
+}
+
+// ── place ──
+function place(){
+  const inGrid=cells(piece).filter(({x,y})=>x>=0&&y>=0&&x<GRIDW&&y<GRIDH);
+  if(inGrid.length===0){
+    if(shieldActive){shieldActive=false;piece=null;spawnPiece();return;}
+    endGame(); return;
+  }
+  inGrid.forEach(({x,y})=>board[y][x]=piece.color);
+
+  const rows=[],cols=[];
+  for(let r=0;r<GRIDH;r++) if(board[r].every(c=>c)) rows.push(r);
+  for(let c=0;c<GRIDW;c++) if(board.every(row=>row[c])) cols.push(c);
+  const total=rows.length+cols.length;
+
+  if(total>0){
+    spawnLineCleared(rows,cols,CS);
+    rows.forEach(r=>board[r]=Array(GRIDW).fill(null));
+    cols.forEach(c=>{for(let r=0;r<GRIDH;r++)board[r][c]=null;});
+    lines+=total;
+    level=Math.floor(lines/5)+1;
+    dropMs=Math.max(150,750-(level-1)*70);
+
+    // Combo
+    comboCount++;
+    if(comboCount>maxCombo) maxCombo=comboCount;
+    const comboMult=Math.min(2.0,1.0+(comboCount-1)*0.2);
+    const base=total*100*level*(doubleNext?2:1);
+    doubleNext=false;
+    pendScore=Math.floor(base*comboMult);
+    pendLines=total;
+
+    if(comboCount>=2){
+      playSnd('combo');
+      showComboPopup(comboCount,comboMult);
+    } else {
+      playSnd(total>=2?'clear2':'clear1');
+    }
+
+    clearInterval(dropTmr);
+    piece=null;phase='timing';
+    showTiming(total,comboCount,comboMult);
+  } else {
+    comboCount=0; // コンボリセット
+    piece=null; spawnPiece();
+  }
+}
+
+// ── timing ──
+function showTiming(n,combo,mult){
+  document.getElementById('timing-title').textContent=`${n}ライン消し！タイミングを合わせろ！`;
+  document.getElementById('timing-result').textContent='';
+  document.getElementById('timing-combo-info').textContent=
+    combo>=2?`COMBO ${combo}！ ×${mult.toFixed(1)} 乗算中`:'';
+  tPos=0;tVel=1.4+level*.25;
+  document.getElementById('timing-overlay').classList.add('show');
+  const cursor=document.getElementById('timing-cursor');
+  let dir=1;
+  cancelAnimationFrame(tRaf);
+  (function anim(){
+    tPos+=tVel*dir;
+    if(tPos>=100){tPos=100;dir=-1;}
+    if(tPos<=0){tPos=0;dir=1;}
+    cursor.style.left=tPos+'%';
+    if(phase==='timing') tRaf=requestAnimationFrame(anim);
+  })();
+}
+function tapTiming(){
+  if(phase!=='timing')return;
+  cancelAnimationFrame(tRaf);
+  const dist=Math.abs(tPos-50);
+  let mult,txt,col;
+  if(dist<=10){mult=2.0;txt='⭐ PERFECT!  ×2';col='#ffd600';playSnd('perfect');}
+  else if(dist<=20){mult=1.5;txt='✅ GOOD!  ×1.5';col='#00c853';}
+  else if(dist<=35){mult=1.0;txt='👍 OK  ×1';col='#2196f3';}
+  else{mult=0.5;txt='💔 MISS  ×0.5';col='#888';}
+  const gain=Math.floor(pendScore*mult);
+  score+=gain; updateHUD();
+  document.getElementById('timing-result').textContent=`${txt}  (+${gain.toLocaleString()})`;
+  document.getElementById('timing-result').style.color=col;
+  setTimeout(()=>{
+    document.getElementById('timing-overlay').classList.remove('show');
+    phase='play'; spawnPiece(); startDrop();
+  },1100);
+}
+
+// ── game over ──
+function endGame(taComplete=false){
+  clearInterval(dropTmr);cancelAnimationFrame(tRaf);
+  stopTimeAttackTimer();
+  stopBGM();
+  playSnd('gameover'); shakeCanvas();
+  phase='over';
+  if(taComplete&&timeAttackOn){
+    save.stats=save.stats||{}; save.stats.taCompleted=(save.stats.taCompleted||0)+1;
+    score+=taSeconds*5; // 残り時間ボーナス
+  }
+  updateStats(score,lines,maxCombo);
+  checkAchievements();
+  updateDailyProgress('games',1);
+  updateDailyProgress('lines',lines);
+  if(score>=500) updateDailyProgress('score',500);
+  if(maxCombo>=3) updateDailyProgress('combo',maxCombo);
+  const earned=addScore(score,lines,maxCombo);
+  document.getElementById('go-score-val').textContent=score.toLocaleString();
+  document.getElementById('go-lines-val').textContent=lines;
+  document.getElementById('go-combo-val').textContent=`${maxCombo}連`;
+  if(taComplete) document.getElementById('go-title').textContent='TIME UP!';
+  else document.getElementById('go-title').textContent='GAME OVER';
+  document.getElementById('gameover-overlay').classList.add('show');
+}
+
+// ── HUD ──
+function updateHUD(){
+  document.getElementById('score-val').textContent=score.toLocaleString();
+  document.getElementById('lv-val').textContent=level;
+  document.getElementById('lines-val').textContent=lines;
+  const mult=Math.min(2.0,1.0+Math.max(0,comboCount-1)*.2);
+  document.getElementById('combo-val').textContent='×'+mult.toFixed(1);
+  document.getElementById('combo-val').style.color=comboCount>=2?'#ffd600':comboCount>=4?'#ef5350':'#fff';
+}
+
+// ── skills in game ──
+function renderGameSkills(){
+  activeSkills.forEach((sk,i)=>{
+    const btn=document.getElementById('sk'+i);
+    const iconDiv=btn.querySelector('.sk-icon');
+    if(sk.def){
+      iconDiv.innerHTML=`<div style="width:28px;height:28px;color:${sk.def.color}">${SVG[sk.def.id]||''}</div>`;
+      btn.querySelector('.sk-name').textContent=sk.def.name;
+      // Tint border with skill color
+      if(!sk.used) btn.style.borderColor=sk.def.color+'60';
+      else btn.style.borderColor='';
+    } else {
+      iconDiv.innerHTML='';
+      btn.querySelector('.sk-name').textContent='-';
+      btn.style.borderColor='';
+    }
+    btn.disabled=!sk.def||sk.used;
+    btn.classList.toggle('active-skill',!sk.used&&!!sk.def);
+  });
+}
+
+function useSkill(i){
+  if(phase!=='play')return;
+  const sk=activeSkills[i];
+  if(!sk||!sk.def||sk.used)return;
+  sk.used=true; renderGameSkills(); playSnd('skill');
+  save.stats=save.stats||{}; save.stats.totalSkills=(save.stats.totalSkills||0)+1;
+  updateDailyProgress('skills',1);
+  checkAchievements();
+  const id=sk.def.id;
+  switch(id){
+    case 'bomb':{
+      const cx=Math.floor(GRIDW/2),cy=Math.floor(GRIDH/2);
+      for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){
+        const nx=cx+dx,ny=cy+dy;
+        if(nx>=0&&ny>=0&&nx<GRIDW&&ny<GRIDH){
+          if(board[ny][nx]) spawnParticles((nx+.5)*CS,(ny+.5)*CS,board[ny][nx]||'#ff6d00',6);
+          board[ny][nx]=null;
+        }
+      }
+      score+=50; updateHUD(); break;
+    }
+    case 'freeze':
+      frozenUntil=Date.now()+5000;
+      canvas.classList.add('frozen');
+      setTimeout(()=>canvas.classList.remove('frozen'),5000); break;
+    case 'erase':{
+      let best=-1,bf=0;
+      for(let r=0;r<GRIDH;r++){const f=board[r].filter(c=>c).length;if(f>bf&&f<GRIDW){bf=f;best=r;}}
+      if(best>=0){
+        board[best].forEach((c,x)=>{if(c) spawnParticles((x+.5)*CS,(best+.5)*CS,c,4);});
+        board[best]=Array(GRIDW).fill(null); score+=30; updateHUD();
+      }
+      break;
+    }
+    case 'double': doubleNext=true; break;
+    case 'shield': shieldActive=true; break;
+    case 'lightning':{
+      const cnt={};
+      for(let r=0;r<GRIDH;r++) for(let c=0;c<GRIDW;c++) if(board[r][c]&&board[r][c]!==INIT_CLR) cnt[board[r][c]]=(cnt[board[r][c]]||0)+1;
+      const topClr=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]?.[0];
+      if(topClr){
+        let cleared=0;
+        for(let r=0;r<GRIDH;r++) for(let c=0;c<GRIDW;c++) if(board[r][c]===topClr){
+          spawnParticles((c+.5)*CS,(r+.5)*CS,topClr,6);
+          board[r][c]=null; cleared++;
+        }
+        score+=cleared*10; updateHUD();
+      }
+      break;
+    }
+    case 'tornado':{
+      const blks=[];
+      for(let r=0;r<GRIDH;r++) for(let c=0;c<GRIDW;c++) if(board[r][c]&&board[r][c]!==INIT_CLR) blks.push(board[r][c]);
+      blks.sort(()=>Math.random()-.5);
+      let bi=0;
+      for(let r=0;r<GRIDH;r++) for(let c=0;c<GRIDW;c++) if(board[r][c]&&board[r][c]!==INIT_CLR) board[r][c]=blks[bi++];
+      break;
+    }
+    case 'prophecy':
+      prophecyActive=true;
+      setTimeout(()=>{prophecyActive=false;},30000); break;
+    case 'gem':
+      score+=500; save.gems+=10; updateHUD(); updateGemDisplay(); writeSave(); break;
+    case 'blaze':{
+      const edgeR=[0,1,GRIDH-2,GRIDH-1],edgeC=[0,1,GRIDW-2,GRIDW-1];
+      for(let r=0;r<GRIDH;r++) for(let c=0;c<GRIDW;c++){
+        if(edgeR.includes(r)||edgeC.includes(c)){
+          if(board[r][c]) spawnParticles((c+.5)*CS,(r+.5)*CS,board[r][c]||'#ef5350',4);
+          board[r][c]=null;
+        }
+      }
+      score+=100; updateHUD(); break;
+    }
+  }
+}
+
+// ── move/rotate ──
+function movePerp(delta){
+  if(phase!=='play'||!piece)return;
+  const d=delta[piece.dir];
+  const t={...piece,x:piece.x+d.x,y:piece.y+d.y};
+  if(isOK(t)){piece.x=t.x;piece.y=t.y;}
+}
+function rotatePiece(){
+  if(phase!=='play'||!piece)return;
+  const newSh=rotateCW(piece.shape);
+  const t={...piece,shape:newSh};
+  if(isOK(t)){piece.shape=newSh;return;}
+  const kicks=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1},{x:2,y:0},{x:-2,y:0}];
+  for(const k of kicks){
+    const t2={...piece,shape:newSh,x:piece.x+k.x,y:piece.y+k.y};
+    if(isOK(t2)){piece.shape=newSh;piece.x+=k.x;piece.y+=k.y;return;}
+  }
+}
+function hardDrop(){
+  if(phase!=='play'||!piece)return;
+  const d=FWD[piece.dir];
+  while(canFwd(piece)){piece.x+=d.x;piece.y+=d.y;}
+  playSnd('land'); place();
+}
+// 盤面を時計回り90度回転（正方形グリッドのみ）
+function rotateBoardCW(){
+  if(phase!=='play'||GRIDW!==GRIDH)return;
+  const nb=Array.from({length:GRIDH},()=>Array(GRIDW).fill(null));
+  for(let r=0;r<GRIDH;r++) for(let c=0;c<GRIDW;c++){
+    if(board[r][c]) nb[c][GRIDH-1-r]=board[r][c];
+  }
+  board=nb;
+  // 現在落下中のピースは破棄して次のピースを出す
+  piece=null;
+  spawnPiece();
+  playSnd('skill');
+}
+
+// ── input ──
+function setupInput(){
+  const add=(id,fn)=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.addEventListener('pointerdown',e=>{e.preventDefault();fn();});
+  };
+  add('btn-L',()=>movePerp(PERP_L));
+  add('btn-R',()=>movePerp(PERP_R));
+  add('btn-R2',rotatePiece);
+  add('btn-D',step);
+  add('btn-board-rotate',rotateBoardCW);
+  add('sk0',()=>useSkill(0));
+  add('sk1',()=>useSkill(1));
+  add('sk2',()=>useSkill(2));
+  add('timing-tap',tapTiming);
+  add('go-retry',()=>{
+    document.getElementById('gameover-overlay').classList.remove('show');
+    showScreen('select');
+    renderSkillSelectFull();
+  });
+  add('go-menu',()=>{
+    document.getElementById('gameover-overlay').classList.remove('show');
+    showScreen('title');
+    updateGemDisplay();
+  });
+  document.addEventListener('keydown',e=>{
+    if(!document.getElementById('screen-game').classList.contains('active')) return;
+    switch(e.key){
+      case 'ArrowLeft': startDAS('L',()=>movePerp(PERP_L)); break;
+      case 'ArrowRight': startDAS('R',()=>movePerp(PERP_R)); break;
+      case 'ArrowUp': if(!e.repeat) rotatePiece(); break;
+      case 'ArrowDown': startDAS('D',step); break;
+      case ' ': if(!e.repeat) hardDrop(); break;
+      case '1': if(!e.repeat) useSkill(0); break;
+      case '2': if(!e.repeat) useSkill(1); break;
+      case '3': if(!e.repeat) useSkill(2); break;
+      case 'b': case 'B': if(!e.repeat) rotateBoardCW(); break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+  document.addEventListener('keyup',e=>{
+    if(e.key==='ArrowLeft'&&dasKey==='L') clearDAS();
+    else if(e.key==='ArrowRight'&&dasKey==='R') clearDAS();
+    else if(e.key==='ArrowDown'&&dasKey==='D') clearDAS();
+  });
+  setupSwipe();
+}
+
+// ── render ──
+function loop(){render();raf=requestAnimationFrame(loop);}
+function render(){
+  ctx.fillStyle='#0d0d1a';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.strokeStyle='#1e1e3a';ctx.lineWidth=.5;
+  for(let i=0;i<=GRIDW;i++){ctx.beginPath();ctx.moveTo(i*CS,0);ctx.lineTo(i*CS,canvas.height);ctx.stroke();}
+  for(let i=0;i<=GRIDH;i++){ctx.beginPath();ctx.moveTo(0,i*CS);ctx.lineTo(canvas.width,i*CS);ctx.stroke();}
+  for(let r=0;r<GRIDH;r++) for(let c=0;c<GRIDW;c++) if(board[r][c]) drawCell(c,r,board[r][c]);
+  // Ghost
+  if(piece&&phase==='play'){
+    const ghost={...piece,x:piece.x,y:piece.y,shape:piece.shape.map(r=>[...r])};
+    const d=FWD[ghost.dir];
+    while(canFwd(ghost)&&!pieceExited(ghost)){ghost.x+=d.x;ghost.y+=d.y;}
+    cells(ghost).forEach(({x,y})=>{
+      if(x>=0&&y>=0&&x<GRIDW&&y<GRIDH){
+        ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x*CS+1,y*CS+1,CS-2,CS-2);
+      }
+    });
+  }
+  if(piece) cells(piece).forEach(({x,y})=>{
+    if(x>=0&&y>=0&&x<GRIDW&&y<GRIDH) drawCell(x,y,piece.color);
+  });
+  if(Date.now()<frozenUntil){
+    ctx.fillStyle='rgba(128,216,255,.07)';ctx.fillRect(0,0,canvas.width,canvas.height);
+  }
+  if(shieldActive){
+    ctx.strokeStyle='rgba(41,182,246,.5)';ctx.lineWidth=4;
+    ctx.strokeRect(2,2,canvas.width-4,canvas.height-4);
+  }
+}
+function drawCell(x,y,color){
+  const px=x*CS,py=y*CS;
+  ctx.fillStyle=color;ctx.fillRect(px+1,py+1,CS-2,CS-2);
+  ctx.fillStyle='rgba(255,255,255,.28)';
+  ctx.fillRect(px+2,py+2,CS-4,4);ctx.fillRect(px+2,py+2,4,CS-4);
+  ctx.fillStyle='rgba(0,0,0,.22)';
+  ctx.fillRect(px+2,py+CS-6,CS-4,4);ctx.fillRect(px+CS-6,py+2,4,CS-4);
+}
+
+// ════════════════════════════════════
+//  BGM
+// ════════════════════════════════════
+let bgmActive=false, bgmNodes=[], bgmTimeout=null;
+const BGM_SEQ=[262,294,330,392,330,294,262,220, 247,262,294,330,294,262,247,220];
+function playBGM(){
+  if(!save.sound||!save.bgm){stopBGM();return;}
+  stopBGM(); bgmActive=true;
+  const ctx=getAudioCtx();
+  let t=ctx.currentTime+0.05;
+  const noteDur=0.28;
+  function sched(){
+    if(!bgmActive)return;
+    BGM_SEQ.forEach((freq,i)=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type='triangle'; osc.frequency.value=freq;
+      gain.gain.setValueAtTime(0,t+i*noteDur);
+      gain.gain.linearRampToValueAtTime(getVol('game',.035),t+i*noteDur+.02);
+      gain.gain.exponentialRampToValueAtTime(0.001,t+i*noteDur+noteDur*.8);
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.start(t+i*noteDur);osc.stop(t+i*noteDur+noteDur);
+      bgmNodes.push(osc);
+      if(i%4===0){
+        const b=ctx.createOscillator(),bg=ctx.createGain();
+        b.type='sine';b.frequency.value=freq/2;
+        bg.gain.setValueAtTime(0,t+i*noteDur);
+        bg.gain.linearRampToValueAtTime(getVol('game',.025),t+i*noteDur+.03);
+        bg.gain.exponentialRampToValueAtTime(0.001,t+i*noteDur+noteDur*.6);
+        b.connect(bg);bg.connect(ctx.destination);
+        b.start(t+i*noteDur);b.stop(t+i*noteDur+noteDur);
+        bgmNodes.push(b);
+      }
+    });
+    t+=BGM_SEQ.length*noteDur;
+    bgmTimeout=setTimeout(sched,(BGM_SEQ.length*noteDur-0.4)*1000);
+  }
+  sched();
+}
+function stopBGM(){
+  bgmActive=false;
+  clearTimeout(bgmTimeout);
+  bgmNodes.forEach(n=>{try{n.stop();}catch(e){}});
+  bgmNodes=[];
+}
+
+// ════════════════════════════════════
+//  STATS
+// ════════════════════════════════════
+function initStats(){
+  save.stats=save.stats||{totalGames:0,totalLines:0,totalScore:0,totalTime:0,totalSkills:0,
+    bestScore:0,maxComboEver:0,taCompleted:0,modesPlayed:[]};
+  save.bgm=save.bgm??false;
+  save.das=save.das||{das:167,arr:33};
+}
+function updateStats(sc,ln,combo){
+  const s=save.stats;
+  s.totalGames++;
+  s.totalLines+=ln;
+  s.totalScore+=sc;
+  if(sc>s.bestScore) s.bestScore=sc;
+  if(combo>s.maxComboEver) s.maxComboEver=combo;
+  if(!s.modesPlayed.includes(currentMode)) s.modesPlayed.push(currentMode);
+  writeSave();
+}
+function renderStats(){
+  const s=save.stats||{};
+  const g=[
+    {v:s.totalGames||0, l:'総プレイ回数'},
+    {v:s.totalLines||0, l:'累計ライン数'},
+    {v:(s.totalScore||0).toLocaleString(), l:'累計スコア'},
+    {v:s.bestScore||0, l:'最高スコア'},
+    {v:s.maxComboEver||0, l:'最高コンボ'},
+    {v:s.totalSkills||0, l:'スキル使用回数'},
+    {v:s.taCompleted||0, l:'TAモード完走'},
+    {v:save.owned?.length||0, l:`スキル入手数/${SKILL_DEFS.length}`},
+  ];
+  document.getElementById('stats-grid').innerHTML=g.map(({v,l})=>
+    `<div class="stat-card"><div class="stat-val">${v}</div><div class="stat-label">${l}</div></div>`
+  ).join('');
+}
+
+// ════════════════════════════════════
+//  ACHIEVEMENTS
+// ════════════════════════════════════
+const ACH_DEFS=[
+  {id:'first',  ico:'🎮', name:'初プレイ',     desc:'ゲームオーバーを初体験',           gem:10,  check:s=>s.stats?.totalGames>=1},
+  {id:'ln10',   ico:'✂️', name:'ライン10',     desc:'累計10ライン消す',                gem:20,  check:s=>s.stats?.totalLines>=10},
+  {id:'ln100',  ico:'💥', name:'ライン100',    desc:'累計100ライン消す',               gem:50,  check:s=>s.stats?.totalLines>=100},
+  {id:'sc1k',   ico:'⭐', name:'スコア1000',   desc:'1ゲームで1000点以上',             gem:30,  check:s=>s.stats?.bestScore>=1000},
+  {id:'sc10k',  ico:'🌟', name:'スコア10000',  desc:'1ゲームで10000点以上',            gem:100, check:s=>s.stats?.bestScore>=10000},
+  {id:'cb5',    ico:'🔥', name:'コンボ5',      desc:'5コンボ以上達成',                 gem:30,  check:s=>s.stats?.maxComboEver>=5},
+  {id:'sk10',   ico:'⚡', name:'スキルマスター',desc:'累計スキルを10回使う',            gem:50,  check:s=>s.stats?.totalSkills>=10},
+  {id:'col5',   ico:'💎', name:'コレクター',   desc:'スキルを5種類以上入手',           gem:80,  check:s=>s.owned?.length>=5},
+  {id:'colAll', ico:'👑', name:'スキルコンプ', desc:'全スキルを入手',                  gem:200, check:s=>s.owned?.length>=SKILL_DEFS.length},
+  {id:'ta1',    ico:'⏱️', name:'タイムアタック',desc:'TAモードをクリア',               gem:50,  check:s=>s.stats?.taCompleted>=1},
+  {id:'3modes', ico:'🏆', name:'全モード制覇', desc:'3モードすべてでプレイ',           gem:100, check:s=>s.stats?.modesPlayed?.length>=3},
+  {id:'gems300',ico:'💰', name:'ジェム長者',   desc:'ジェムを300枚以上保有',           gem:0,   check:s=>s.gems>=300},
+];
+function initAchievements(){ save.achievements=save.achievements||[]; }
+function checkAchievements(){
+  let newOnes=[];
+  ACH_DEFS.forEach(a=>{
+    if(!save.achievements.includes(a.id)&&a.check(save)){
+      save.achievements.push(a.id);
+      if(a.gem>0){save.gems+=a.gem;}
+      newOnes.push(a);
+    }
+  });
+  if(newOnes.length>0){
+    writeSave(); updateGemDisplay();
+    showAchievementToast(newOnes[0]);
+    newOnes.slice(1).forEach((a,i)=>setTimeout(()=>showAchievementToast(a),(i+1)*2500));
+  }
+}
+let toastTimer=null;
+function showAchievementToast(a){
+  const t=document.getElementById('ach-toast');
+  document.getElementById('ach-toast-name').textContent=`実績解除: ${a.name}`;
+  document.getElementById('ach-toast-sub').textContent=a.gem>0?`💎+${a.gem} ${a.desc}`:a.desc;
+  document.getElementById('ach-toast').querySelector('.toast-ico').textContent=a.ico;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+function renderAchievements(){
+  const list=document.getElementById('ach-list');
+  list.innerHTML=ACH_DEFS.map(a=>{
+    const done=save.achievements?.includes(a.id);
+    return `<div class="ach-item${done?' done':''}">
+      <div class="ach-ico">${a.ico}</div>
+      <div class="ach-info">
+        <div class="ach-name">${a.name}</div>
+        <div class="ach-desc">${a.desc}</div>
+        ${a.gem>0?`<div class="ach-gem">💎 +${a.gem}</div>`:''}
+      </div>
+      <div style="font-size:18px;">${done?'✅':'🔒'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════
+//  DAILY MISSIONS
+// ════════════════════════════════════
+const DAILY_POOL=[
+  {id:'play1',  emo:'🎮', title:'1ゲームプレイ',     target:1,   gem:20, type:'games'},
+  {id:'lines5', emo:'✂️', title:'5ライン消す',       target:5,   gem:30, type:'lines'},
+  {id:'lines20',emo:'💥', title:'20ライン消す',      target:20,  gem:60, type:'lines'},
+  {id:'skill1', emo:'⚡', title:'スキルを1回使う',   target:1,   gem:25, type:'skills'},
+  {id:'score500',emo:'⭐',title:'スコア500点以上',   target:500, gem:25, type:'score'},
+  {id:'combo3', emo:'🔥', title:'3コンボ達成',       target:3,   gem:35, type:'combo'},
+  {id:'gacha1', emo:'🎰', title:'ガチャを1回引く',   target:1,   gem:20, type:'gacha'},
+];
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function initDaily(){
+  save.daily=save.daily||{};
+  const today=todayStr();
+  if(save.daily.date!==today){
+    const shuffled=[...DAILY_POOL].sort(()=>Math.random()-.5);
+    save.daily={date:today, missions:shuffled.slice(0,3).map(m=>m.id),
+      progress:{}, claimed:[]};
+    writeSave();
+  }
+}
+function updateDailyProgress(type,val){
+  if(!save.daily?.missions) return;
+  save.daily.missions.forEach((mid,i)=>{
+    if(save.daily.claimed?.includes(i)) return;
+    const m=DAILY_POOL.find(p=>p.id===mid);
+    if(!m||m.type!==type) return;
+    save.daily.progress[mid]=(save.daily.progress[mid]||0)+val;
+    if(save.daily.progress[mid]>=m.target&&!save.daily.claimed?.includes(i)){
+      save.daily.claimed=save.daily.claimed||[];
+      save.daily.claimed.push(i);
+      save.gems+=m.gem; updateGemDisplay();
+      showAchievementToast({ico:'📅',name:'デイリー達成！',desc:`${m.title} 💎+${m.gem}`,gem:0});
+    }
+  });
+  writeSave();
+}
+function renderDaily(){
+  const list=document.getElementById('daily-list');
+  if(!save.daily?.missions){list.innerHTML='<div style="padding:20px;text-align:center;color:#888;">データなし</div>';return;}
+  const items=save.daily.missions.map((mid,i)=>{
+    const m=DAILY_POOL.find(p=>p.id===mid)||{emo:'?',title:'?',target:1,gem:0};
+    const prog=Math.min(save.daily.progress?.[mid]||0, m.target);
+    const done=save.daily.claimed?.includes(i);
+    const pct=Math.round(prog/m.target*100);
+    return `<div class="daily-card">
+      <div class="daily-head">
+        <span class="daily-emo">${m.emo}</span>
+        <span class="daily-ttl">${m.title}</span>
+        <span class="daily-rew">💎+${m.gem}</span>
+      </div>
+      ${done?'<div class="daily-done-txt">✅ 達成！</div>':
+        `<div class="daily-prog-wrap"><div class="daily-prog-bar" style="width:${pct}%"></div></div>
+         <div class="daily-prog-txt">${prog}/${m.target}</div>`}
+    </div>`;
+  });
+  list.innerHTML=items.join('')+`<div class="daily-reset">リセットまで：${getTimeUntilMidnight()}</div>`;
+}
+function getTimeUntilMidnight(){
+  const now=new Date(),midnight=new Date(now);
+  midnight.setHours(24,0,0,0);
+  const diff=midnight-now;
+  const h=Math.floor(diff/3600000),m=Math.floor((diff%3600000)/60000);
+  return `${h}時間${m}分`;
+}
+
+// ════════════════════════════════════
+//  TIME ATTACK
+// ════════════════════════════════════
+let timeAttackOn=false, taTimerInterval=null, taSeconds=180;
+function setTimeAttack(on){
+  timeAttackOn=on;
+  const tog=document.getElementById('ta-toggle');
+  const sub=document.querySelector('.ta-sub');
+  if(tog) tog.className='toggle'+(on?' on':'');
+  if(sub) sub.textContent=`3分間でスコアを競う・${on?'ON':'OFF'}`;
+}
+function startTimeAttackTimer(){
+  clearInterval(taTimerInterval);
+  if(!timeAttackOn) return;
+  taSeconds=180;
+  updateTimerDisplay();
+  document.getElementById('timer-display').style.display='block';
+  taTimerInterval=setInterval(()=>{
+    taSeconds--;
+    updateTimerDisplay();
+    if(taSeconds<=10){ playSnd('land'); }
+    if(taSeconds<=0){ clearInterval(taTimerInterval); endGame(true); }
+  },1000);
+}
+function stopTimeAttackTimer(){
+  clearInterval(taTimerInterval);
+  document.getElementById('timer-display').style.display='none';
+}
+function updateTimerDisplay(){
+  const el=document.getElementById('timer-display');
+  if(!el) return;
+  const m=Math.floor(taSeconds/60),s=taSeconds%60;
+  el.textContent=`${m}:${String(s).padStart(2,'0')}`;
+  el.className=taSeconds<=30?'urgent':'';
+}
+
+// ════════════════════════════════════
+//  DAS / ARR
+// ════════════════════════════════════
+let dasTimer=null, arrTimer=null, dasKey=null;
+function getDAS(){ return save.das?.das??167; }
+function getARR(){ return save.das?.arr??33; }
+function startDAS(key,fn){
+  if(dasKey===key) return;
+  clearDAS(); dasKey=key; fn();
+  dasTimer=setTimeout(()=>{
+    if(getARR()===0){ const lim=50; let n=0; while(n++<lim&&phase==='play') fn(); return; }
+    arrTimer=setInterval(()=>{ if(phase==='play') fn(); else clearDAS(); }, getARR());
+  }, getDAS());
+}
+function clearDAS(){
+  clearTimeout(dasTimer); clearInterval(arrTimer);
+  dasTimer=null; arrTimer=null; dasKey=null;
+}
+
+// ════════════════════════════════════
+//  ENHANCED SWIPE (game-body level)
+// ════════════════════════════════════
+function setupSwipe(){
+  const area=document.getElementById('game-body');
+  let tx=0,ty=0,moved=false;
+  area.addEventListener('touchstart',e=>{
+    if(e.target.closest('button')) return;
+    tx=e.touches[0].clientX; ty=e.touches[0].clientY; moved=false;
+    e.preventDefault();
+  },{passive:false});
+  area.addEventListener('touchmove',e=>{
+    if(e.target.closest('button')) return;
+    const dx=e.touches[0].clientX-tx, dy=e.touches[0].clientY-ty;
+    const adx=Math.abs(dx), ady=Math.abs(dy);
+    if(!moved && adx<10 && ady<10) return;
+    moved=true;
+    if(adx>ady&&adx>18){ dx>0?movePerp(PERP_R):movePerp(PERP_L); tx=e.touches[0].clientX; }
+    else if(ady>adx&&dy>25){ step(); ty=e.touches[0].clientY; }
+    e.preventDefault();
+  },{passive:false});
+  area.addEventListener('touchend',e=>{
+    if(e.target.closest('button')) return;
+    const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+    if(!moved&&Math.abs(dx)<12&&Math.abs(dy)<12){ rotatePiece(); }
+    else if(dy<-50){ hardDrop(); }
+    e.preventDefault();
+  },{passive:false});
+}
+
+// ════════════════════════════════════
+//  LOCKED SKILL in SELECT (all skills shown)
+// ════════════════════════════════════
+function renderSkillSelectFull(){
+  selectedSkills=[];
+  const grid=document.getElementById('select-grid');
+  grid.innerHTML='';
+  if(SKILL_DEFS.length===0){
+    grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:30px;color:#888;">スキルがありません。<br>ガチャで入手しましょう！<br><span style="font-size:13px;color:#666;">スキルなしでも開始できます</span></div>';
+    updateSelCount(); return;
+  }
+  SKILL_DEFS.forEach(sk=>{
+    const owned=hasSkill(sk.id);
+    const div=document.createElement('div');
+    div.className='sel-card'+(owned?'':' sel-locked');
+    div.innerHTML=owned
+      ?`<div class="sk-ic" style="background:${sk.color}22;border:1px solid ${sk.color}44">${skillSVG(sk.id,28)}</div>
+         <div class="sk-nm">${sk.name}</div>
+         <div class="sk-st ${['','r1','r2','r3'][sk.rarity]}" style="font-size:11px;">${RARITY_STARS[sk.rarity]}</div>`
+      :`<div class="sk-ic" style="background:rgba(255,255,255,.04)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+         <div class="sk-nm" style="color:#555">${RARITY_STARS[sk.rarity]}</div>
+         <div style="font-size:9px;color:#444;">未入手</div>`;
+    if(owned) div.addEventListener('click',()=>toggleSelectSkill(sk.id,div));
+    else div.addEventListener('click',()=>showToast('🔒','ガチャで入手できます',sk.name+' ('+RARITY_STARS[sk.rarity]+')'));
+    grid.appendChild(div);
+  });
+  updateSelCount();
+}
+function showToast(ico,lbl,sub){
+  const t=document.getElementById('ach-toast');
+  t.querySelector('.toast-ico').textContent=ico;
+  document.getElementById('ach-toast-name').textContent=lbl;
+  document.getElementById('ach-toast-sub').textContent=sub||'';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ================================================================
+//  WIRE-UP
+// ================================================================
+function init(){
+  loadSave();
+  initStats();
+  initAchievements();
+  initDaily();
+  resize();
+  setupInput();
+  renderSettings();
+  updateGemDisplay();
+
+  // Title buttons
+  document.getElementById('btn-play').addEventListener('click',()=>{
+    showScreen('mode');
+  });
+  document.getElementById('btn-gacha').addEventListener('click',()=>{
+    showScreen('gacha');initGachaScreen();
+  });
+  document.getElementById('btn-zukan').addEventListener('click',()=>{
+    showScreen('zukan');renderZukan();
+  });
+  document.getElementById('btn-ranking').addEventListener('click',()=>{
+    showScreen('ranking');renderRanking(rankMode);
+  });
+  document.getElementById('btn-settings').addEventListener('click',()=>{
+    showScreen('settings');renderSettings();
+  });
+  document.getElementById('btn-data').addEventListener('click',()=>{
+    showScreen('data');renderStats();renderAchievements();renderDaily();
+  });
+  document.getElementById('data-back').addEventListener('click',()=>showScreen('title'));
+  // Data screen tabs
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const tab=btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b===btn));
+      document.querySelectorAll('.tab-pane').forEach(p=>p.classList.toggle('active',p.id==='tab-'+tab));
+      if(tab==='stats') renderStats();
+      else if(tab==='ach') renderAchievements();
+      else if(tab==='daily') renderDaily();
+    });
+  });
+  // Time attack toggle
+  document.getElementById('ta-toggle-row').addEventListener('click',()=>setTimeAttack(!timeAttackOn));
+  // BGM toggle
+  document.getElementById('bgm-toggle').addEventListener('click',()=>{
+    save.bgm=!save.bgm; writeSave();
+    document.getElementById('bgm-toggle').className='toggle'+(save.bgm?' on':'');
+  });
+  // DAS/ARR sliders
+  ['das','arr'].forEach(k=>{
+    const sl=document.getElementById('das-'+k);
+    const vl=document.getElementById('das-'+k+'-val');
+    if(!sl) return;
+    sl.value=save.das?.[k]??(k==='das'?167:33);
+    if(vl) vl.textContent=(save.das?.[k]??(k==='das'?167:33))+'ms';
+    sl.addEventListener('input',()=>{
+      const v=parseInt(sl.value);
+      save.das=save.das||{}; save.das[k]=v;
+      if(vl) vl.textContent=v+'ms';
+      writeSave();
+    });
+  });
+
+  // Mode select
+  document.getElementById('mode-back').addEventListener('click',()=>showScreen('title'));
+  ['dir1','dir2','dir4'].forEach(key=>{
+    document.getElementById('mc-'+key).addEventListener('click',()=>{
+      applyMode(key);
+      showScreen('select');
+      renderSkillSelectFull();
+    });
+  });
+
+  // Back buttons
+  ['sel-back','gacha-back','zukan-back','rank-back','settings-back'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('click',()=>{showScreen('title');updateGemDisplay();});
+  });
+  document.getElementById('sel-back').addEventListener('click',()=>showScreen('mode'),true);
+
+  // Skill select → start game
+  document.getElementById('select-start').addEventListener('click',()=>{
+    showScreen('game');
+    resize();
+    startGame(selectedSkills);
+  });
+
+  // Gacha
+  document.getElementById('btn-pull1').addEventListener('click',()=>doPull(1));
+  document.getElementById('btn-pull10').addEventListener('click',()=>doPull(10));
+
+  // Zukan modal close
+  document.getElementById('zd-close').addEventListener('click',()=>{
+    document.getElementById('zukan-modal').classList.remove('show');
+  });
+  document.getElementById('zukan-modal').addEventListener('click',e=>{
+    if(e.target===document.getElementById('zukan-modal'))
+      document.getElementById('zukan-modal').classList.remove('show');
+  });
+
+  // Ranking mode tabs
+  ['dir1','dir2','dir4'].forEach(k=>{
+    document.getElementById('rtab-'+k).addEventListener('click',()=>renderRanking(k));
+  });
+
+  // Settings - sound toggle
+  document.getElementById('sound-toggle').addEventListener('click',()=>{
+    save.sound=!save.sound;writeSave();
+    document.getElementById('sound-toggle').className='toggle'+(save.sound?' on':'');
+    if(save.sound) playSnd('clear1');
+  });
+  // Volume sliders
+  ['master','game','skill','gacha'].forEach(k=>{
+    const sl=document.getElementById('vol-'+k);
+    const vl=document.getElementById('vol-'+k+'-val');
+    if(!sl) return;
+    sl.addEventListener('input',()=>{
+      const v=parseInt(sl.value);
+      save.volumes[k]=v;
+      if(vl) vl.textContent=v+'%';
+      writeSave();
+    });
+    sl.addEventListener('change',()=>{ if(k==='master') playSnd('clear1'); });
+  });
+  document.getElementById('player-name-input').addEventListener('change',e=>{
+    save.name=e.target.value.trim()||'プレイヤー';writeSave();
+  });
+  document.getElementById('btn-delete-data').addEventListener('click',()=>{
+    if(confirm('本当にデータを削除しますか？\nスキル・スコアがすべて消えます。')){
+      localStorage.removeItem(SAVE_KEY);
+      loadSave();updateGemDisplay();renderSettings();
+      alert('データを削除しました。');
+    }
+  });
+
+  window.addEventListener('resize',()=>{
+    if(document.getElementById('screen-game').classList.contains('active')){resize();}
+  });
+}
+
+window.addEventListener('load',init);
+</script>
+</body>
+</html>
