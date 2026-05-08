@@ -1066,8 +1066,8 @@ input[type=range].das-slider::-webkit-slider-thumb{-webkit-appearance:none;width
     <div class="setting-item" style="opacity:.4;">
       <span class="setting-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></span>
       <div style="flex:1;">
-        <div class="setting-label">アカウント連携</div>
-        <div class="setting-sub">準備中</div>
+        <div class="setting-label">ランキング登録</div>
+        <div class="setting-sub" id="account-status">名前を設定してランキングに参加</div>
       </div>
       <button class="setting-btn info" disabled>連携</button>
     </div>
@@ -1188,6 +1188,7 @@ function loadSave(){
   save.gems    = save.gems    ?? 300;
   save.owned   = save.owned   ?? [];
   save.name    = save.name    ?? 'プレイヤー';
+  save.uid     = save.uid     || Math.random().toString(36).slice(2,9)+Date.now().toString(36);
   save.sound   = save.sound   ?? true;
   save.volumes = save.volumes ?? {master:70,game:80,skill:80,gacha:80};
   // Per-mode scores
@@ -1558,12 +1559,26 @@ function updateSelCount(){
 let rankMode='dir1';
 function addScore(sc,lines,maxCombo){
   const key=currentMode;
-  save.scores[key].push({name:save.name,score:sc,lines,combo:maxCombo,date:Date.now()});
+  const earned=Math.floor(sc/100);
+  save.gems+=earned; writeSave(); updateGemDisplay();
+  // 名前未設定ならランキング非登録
+  const hasName=save.name&&save.name.trim()&&save.name!=='プレイヤー';
+  if(!hasName){
+    const t=document.getElementById('ach-toast');
+    if(t){
+      t.querySelector('.toast-lbl').textContent='ランキング未登録';
+      t.querySelector('.toast-sub').textContent='設定→名前を入力するとランキングに載ります';
+      t.style.display='flex';t.classList.add('show');
+      setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.style.display='none',400);},3500);
+    }
+    return earned;
+  }
+  // 同UIDの既存エントリーを削除（分身防止・名前変更対応）
+  save.scores[key]=save.scores[key].filter(s=>s.uid!==save.uid);
+  save.scores[key].push({uid:save.uid,name:save.name,score:sc,lines,combo:maxCombo,date:Date.now()});
   save.scores[key].sort((a,b)=>b.score-a.score);
   save.scores[key]=save.scores[key].slice(0,20);
   writeSave();
-  const earned=Math.floor(sc/100);
-  save.gems+=earned; writeSave(); updateGemDisplay();
   return earned;
 }
 function renderRanking(mode){
@@ -1582,7 +1597,7 @@ function renderRanking(mode){
   }
   scores.forEach((s,i)=>{
     const numCls=i===0?'gold':i===1?'silver':i===2?'bronze':'';
-    const isMe=s.name===save.name;
+    const isMe=s.uid===save.uid||s.name===save.name;
     const div=document.createElement('div');
     div.className='rank-item'+(isMe?' rank-mine':'');
     div.innerHTML=`<div class="rank-num ${numCls}">${i+1}</div>
@@ -1596,10 +1611,18 @@ function renderRanking(mode){
 }
 
 // ──────── SETTINGS ────────
+function updateAccountStatus(){
+  const el=document.getElementById('account-status');
+  if(!el) return;
+  const hasName=save.name&&save.name!=='プレイヤー'&&save.name.trim().length>0;
+  el.textContent=hasName?'✓ ランキング登録済み（'+save.name+'）':'名前を設定してランキングに参加';
+  el.style.color=hasName?'#4ade80':'rgba(255,255,255,0.4)';
+}
 function renderSettings(){
   const tog=document.getElementById('sound-toggle');
   tog.className='toggle'+(save.sound?' on':'');
   document.getElementById('player-name-input').value=save.name;
+  updateAccountStatus();
   // Volume sliders
   const vols=save.volumes;
   ['master','game','skill','gacha'].forEach(k=>{
@@ -2637,7 +2660,14 @@ function init(){
     sl.addEventListener('change',()=>{ if(k==='master') playSnd('clear1'); });
   });
   document.getElementById('player-name-input').addEventListener('change',e=>{
-    save.name=e.target.value.trim()||'プレイヤー';writeSave();
+    const newName=e.target.value.trim()||'プレイヤー';
+    save.name=newName;
+    // 既存ランキングエントリーの名前も更新（分身が残らないように）
+    ['dir1','dir2','dir4'].forEach(k=>{
+      if(save.scores[k]) save.scores[k].forEach(s=>{if(s.uid===save.uid) s.name=newName;});
+    });
+    writeSave();
+    updateAccountStatus();
   });
   document.getElementById('btn-delete-data').addEventListener('click',()=>{
     if(confirm('本当にデータを削除しますか？\nスキル・スコアがすべて消えます。')){
