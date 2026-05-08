@@ -731,7 +731,7 @@ input[type=range].das-slider::-webkit-slider-thumb{-webkit-appearance:none;width
 <div id="screen-title" class="screen active">
   <div id="title-logo">
     <div class="logo">QUADRIS</div>
-    <div class="sub">4方向テトリス</div>
+    <div class="sub">多方向ブロックパズル</div>
   </div>
   <div id="title-gem" class="gem-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="#4ade80" style="flex-shrink:0"><path d="M6 3h12l4 6-10 12L2 9z" opacity=".85"/><path d="M2 9h20M6 3l4 6M18 3l-4 6" stroke="rgba(255,255,255,.3)" stroke-width="1" fill="none"/></svg><span id="title-gem-val">0</span></div>
   <div id="title-menu">
@@ -972,6 +972,7 @@ input[type=range].das-slider::-webkit-slider-thumb{-webkit-appearance:none;width
     <div class="rank-mode-tab active" id="rtab-dir1">1方向<span class="rank-mode-badge">10×20</span></div>
     <div class="rank-mode-tab" id="rtab-dir2">2方向<span class="rank-mode-badge">10×10</span></div>
     <div class="rank-mode-tab" id="rtab-dir4">4方向<span class="rank-mode-badge">15×15</span></div>
+    <div class="rank-mode-tab" id="rtab-ta">⏱ TA<span class="rank-mode-badge">3分間</span></div>
   </div>
   <div class="scroll-body"><div id="rank-list"></div></div>
 </div>
@@ -1198,6 +1199,7 @@ function loadSave(){
   save.scores.dir1 = save.scores.dir1 ?? [];
   save.scores.dir2 = save.scores.dir2 ?? [];
   save.scores.dir4 = save.scores.dir4 ?? [];
+  save.scores.ta   = save.scores.ta   ?? [];
 }
 function writeSave(){ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }
 function hasSkill(id){ return save.owned.includes(id); }
@@ -1578,21 +1580,29 @@ function addScore(sc,lines,maxCombo){
   save.scores[key].push({uid:save.uid,name:save.name,score:sc,lines,combo:maxCombo,date:Date.now()});
   save.scores[key].sort((a,b)=>b.score-a.score);
   save.scores[key]=save.scores[key].slice(0,20);
+  // タイムアタックモードなら TA ランキングにも登録
+  if(timeAttackOn){
+    const modeLabel={dir1:'1方向',dir2:'2方向',dir4:'4方向'}[key]||key;
+    save.scores.ta=save.scores.ta.filter(s=>s.uid!==save.uid||s.mode!==key);
+    save.scores.ta.push({uid:save.uid,name:save.name,score:sc,lines,combo:maxCombo,mode:modeLabel,date:Date.now()});
+    save.scores.ta.sort((a,b)=>b.score-a.score);
+    save.scores.ta=save.scores.ta.slice(0,20);
+  }
   writeSave();
   return earned;
 }
 function renderRanking(mode){
   rankMode=mode||rankMode;
   // Update tab highlight
-  ['dir1','dir2','dir4'].forEach(k=>{
+  ['dir1','dir2','dir4','ta'].forEach(k=>{
     document.getElementById('rtab-'+k)?.classList.toggle('active',k===rankMode);
   });
   const list=document.getElementById('rank-list');
   list.innerHTML='';
   const scores=save.scores[rankMode]||[];
   if(scores.length===0){
-    const m=MODES[rankMode];
-    list.innerHTML=`<div style="text-align:center;padding:36px;color:rgba(255,255,255,.3);font-family:Rajdhani,sans-serif;">${m.name}モードのスコアはまだありません。<br>プレイしてランクインしよう！</div>`;
+    const label=rankMode==='ta'?'タイムアタック':(MODES[rankMode]?.name||rankMode);
+    list.innerHTML=`<div style="text-align:center;padding:36px;color:rgba(255,255,255,.3);font-family:Rajdhani,sans-serif;">${label}のスコアはまだありません。<br>プレイしてランクインしよう！</div>`;
     return;
   }
   scores.forEach((s,i)=>{
@@ -1603,7 +1613,7 @@ function renderRanking(mode){
     div.innerHTML=`<div class="rank-num ${numCls}">${i+1}</div>
       <div class="rank-info">
         <div class="rank-name">${s.name}${isMe?' ★':''}</div>
-        <div class="rank-score">LINES:${s.lines} COMBO:${s.combo} ${new Date(s.date).toLocaleDateString('ja-JP')}</div>
+        <div class="rank-score">${s.mode?'['+s.mode+'] ':''}LINES:${s.lines} COMBO:${s.combo} ${new Date(s.date).toLocaleDateString('ja-JP')}</div>
       </div>
       <div style="font-size:16px;font-weight:700;font-family:Orbitron,sans-serif;">${s.score.toLocaleString()}</div>`;
     list.appendChild(div);
@@ -2636,7 +2646,7 @@ function init(){
   });
 
   // Ranking mode tabs
-  ['dir1','dir2','dir4'].forEach(k=>{
+  ['dir1','dir2','dir4','ta'].forEach(k=>{
     document.getElementById('rtab-'+k).addEventListener('click',()=>renderRanking(k));
   });
 
